@@ -69,7 +69,7 @@ img { display: block; max-width: 100%; }
   display: grid;
   place-items: center;
   padding: 2rem;
-  transition: opacity 0.65s var(--ease), transform 0.75s var(--ease), visibility 0.75s;
+  transition: opacity 0.75s var(--ease), transform 0.85s var(--ease), visibility 0.85s;
 }
 
 .intro-splash.is-done {
@@ -108,7 +108,7 @@ img { display: block; max-width: 100%; }
   height: 100%;
   background: linear-gradient(90deg, var(--crimson), var(--red), var(--orange));
   transform: translateX(-100%);
-  animation: loadFill 1.2s var(--ease) forwards;
+  animation: loadFill 1.55s var(--ease) forwards;
 }
 
 @keyframes loadFill {
@@ -426,13 +426,23 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   50% { transform: scale(1.45); opacity: 0.55; }
 }
 
+.hero__left {
+  opacity: 0;
+  transform: translateY(28px);
+  animation: heroEnter 0.9s var(--ease) 1.65s forwards;
+}
+
 .hero__name {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 6vw, 4.9rem);
+  font-size: clamp(2.45rem, 4.9vw, 4.2rem);
   font-weight: 800;
-  line-height: 0.96;
+  line-height: 0.98;
   letter-spacing: -0.04em;
   margin-bottom: 0.85rem;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .hero__role {
@@ -462,6 +472,17 @@ main, .navbar, .footer { position: relative; z-index: 2; }
 .hero__right {
   display: flex;
   justify-content: center;
+  opacity: 0;
+  transform: scale(0.92) translateY(24px);
+  animation: heroPortraitEnter 1s var(--ease) 1.75s forwards;
+}
+
+@keyframes heroEnter {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroPortraitEnter {
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .portrait-rig {
@@ -495,6 +516,7 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   top: 22%;
   right: -24px;
   transform: rotate(-28deg);
+  animation: shardSweep1 3.6s ease-in-out infinite alternate;
 }
 
 .portrait-shard--2 {
@@ -504,6 +526,17 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   height: 3px;
   transform: rotate(-28deg);
   opacity: 0.75;
+  animation: shardSweep2 4.2s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes shardSweep1 {
+  0% { transform: rotate(-28deg) translateX(-14px); opacity: 0.65; }
+  100% { transform: rotate(-28deg) translateX(18px); opacity: 1; }
+}
+
+@keyframes shardSweep2 {
+  0% { transform: rotate(-28deg) translateX(16px); opacity: 0.45; }
+  100% { transform: rotate(-28deg) translateX(-16px); opacity: 0.95; }
 }
 
 .portrait-halo {
@@ -522,11 +555,12 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   height: 100%;
   border-radius: 50% 50% 42% 42% / 44% 44% 26% 26%;
   overflow: hidden;
-  border: 2px solid rgba(255, 52, 58, 0.72);
+  border: 2px solid rgba(255, 48, 56, 0.72);
   box-shadow:
-    0 30px 90px rgba(0, 0, 0, 0.9),
-    0 0 60px rgba(255, 26, 36, 0.42);
-  background: #140508;
+    0 30px 90px rgba(0, 0, 0, 0.95),
+    0 0 70px rgba(255, 26, 36, 0.55),
+    inset 0 0 42px rgba(255, 20, 30, 0.42);
+  background: radial-gradient(circle at 50% 35%, #5c060d 0%, #090204 82%);
 }
 
 .portrait-img {
@@ -534,9 +568,19 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  filter: contrast(1.08) saturate(0.96);
-  mask-image: radial-gradient(ellipse 90% 92% at 50% 44%, black 70%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 92% at 50% 44%, black 70%, transparent 100%);
+  filter: contrast(1.18) brightness(0.86) saturate(0.75);
+  mask-image: radial-gradient(ellipse 84% 88% at 50% 44%, black 56%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 44%, black 56%, transparent 98%);
+}
+
+.portrait-crimson-grade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 34, 42, 0.34) 0%, rgba(110, 6, 16, 0.58) 54%, rgba(4, 2, 3, 0.95) 92%),
+    linear-gradient(125deg, rgba(255, 42, 38, 0.25) 0%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
 .portrait-bottom-fade {
@@ -627,7 +671,7 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   gap: 1.5rem;
   width: max-content;
   padding-left: 1.5rem;
-  animation: sweepTrack 32s linear infinite;
+  animation: sweepTrack 18s linear infinite;
 }
 
 .marquee-viewport:hover .marquee-track {
@@ -789,9 +833,11 @@ main, .navbar, .footer { position: relative; z-index: 2; }
 }
 
 .tilted-card__img-wrap {
+  position: relative;
   aspect-ratio: 4 / 5;
   border-radius: 10px;
   overflow: hidden;
+  background: #140407;
 }
 
 .tilted-card__img {
@@ -799,6 +845,7 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  filter: contrast(1.14) brightness(0.9) saturate(0.75);
 }
 
 .tilted-card__foot {
@@ -1145,9 +1192,7 @@ main, .navbar, .footer { position: relative; z-index: 2; }
   .proj-slide { width: 290px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .intro-splash { display: none; }
-  .marquee-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
-  .reveal { opacity: 1; transform: none; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+/* Keep all animations active regardless of OS reduced-motion setting */
+@media (max-width: 680px) {
+  .nowrap { white-space: normal; }
 }

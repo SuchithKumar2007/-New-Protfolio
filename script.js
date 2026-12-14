@@ -5,7 +5,8 @@
 (() => {
   'use strict';
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Always run video animations continuously regardless of OS reduced-motion toggle */
+  const prefersReducedMotion = false;
 
   /* ------------------------------------------------------------------------
      0. CINEMATIC INTRO SPLASH & PORTRAIT / RESUME HYDRATION
@@ -13,11 +14,10 @@
   function initIntroSplash() {
     const splash = document.getElementById('intro-splash');
     if (!splash) return;
-    const hideDelay = prefersReducedMotion ? 50 : 1250;
     setTimeout(() => {
       splash.classList.add('is-done');
       document.body.classList.remove('is-intro-active');
-    }, hideDelay);
+    }, 1600);
   }
 
   function hydrateMediaAndResume() {
@@ -55,18 +55,18 @@
     let h = 0;
     let particles = [];
     const pointer = { x: -9999, y: -9999 };
-    const count = prefersReducedMotion ? 32 : 85;
+    const count = 95;
 
     function makeEmber() {
-      const largeBokeh = Math.random() > 0.78;
+      const largeBokeh = Math.random() > 0.72;
       return {
         x: Math.random() * w,
         y: Math.random() * h,
-        r: largeBokeh ? Math.random() * 4.2 + 2.2 : Math.random() * 1.9 + 0.6,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: -(Math.random() * 0.58 + 0.16),
-        alpha: largeBokeh ? Math.random() * 0.45 + 0.35 : Math.random() * 0.55 + 0.25,
-        orange: Math.random() > 0.55,
+        r: largeBokeh ? Math.random() * 5.2 + 2.4 : Math.random() * 2.1 + 0.7,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: -(Math.random() * 0.82 + 0.25),
+        alpha: largeBokeh ? Math.random() * 0.5 + 0.4 : Math.random() * 0.6 + 0.28,
+        orange: Math.random() > 0.5,
       };
     }
 
