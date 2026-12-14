@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUCHITH KUMAR V S — RED NEON PORTFOLIO INTERACTIVE ENGINE
+   SUCHITH KUMAR V S — RED NEON VIDEO-REPLICA INTERACTIVE ENGINE
    ========================================================================== */
 
 (() => {
@@ -8,8 +8,18 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------------
-     0. PORTRAIT & RESUME HYDRATION (GUARANTEED RENDER ON GITHUB / VERCEL)
+     0. CINEMATIC INTRO SPLASH & PORTRAIT / RESUME HYDRATION
      ------------------------------------------------------------------------ */
+  function initIntroSplash() {
+    const splash = document.getElementById('intro-splash');
+    if (!splash) return;
+    const hideDelay = prefersReducedMotion ? 50 : 1250;
+    setTimeout(() => {
+      splash.classList.add('is-done');
+      document.body.classList.remove('is-intro-active');
+    }, hideDelay);
+  }
+
   function hydrateMediaAndResume() {
     const uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
     document.querySelectorAll('[data-portrait-src]').forEach((img) => {
@@ -22,9 +32,7 @@
 
     if (window.location.protocol.startsWith('http')) {
       fetch('assets/Suchith_Kumar_Resume.pdf', { method: 'HEAD' })
-        .then((res) => {
-          if (!res.ok) throw new Error('missing');
-        })
+        .then((res) => { if (!res.ok) throw new Error('missing'); })
         .catch(() => {
           document.querySelectorAll('[data-resume-download]').forEach((link) => {
             link.removeAttribute('download');
@@ -35,9 +43,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. ANIMATED RED & CRIMSON EMBER PARTICLES BACKGROUND
+     1. RED / ORANGE GLOWING BOKEH EMBER PARTICLES
      ------------------------------------------------------------------------ */
-  function initRedParticleCanvas() {
+  function initRedBokehParticles() {
     const canvas = document.getElementById('particles-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -47,30 +55,25 @@
     let h = 0;
     let particles = [];
     const pointer = { x: -9999, y: -9999 };
-    const count = prefersReducedMotion ? 36 : 95;
+    const count = prefersReducedMotion ? 32 : 85;
 
-    function createParticle() {
-      const tones = [
-        'rgba(255, 30, 45, ',
-        'rgba(220, 20, 60, ',
-        'rgba(255, 95, 46, ',
-      ];
+    function makeEmber() {
+      const largeBokeh = Math.random() > 0.78;
       return {
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 2.4 + 0.7,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -(Math.random() * 0.65 + 0.18),
-        alpha: Math.random() * 0.6 + 0.25,
-        tone: tones[Math.floor(Math.random() * tones.length)],
-        glow: Math.random() > 0.65,
+        r: largeBokeh ? Math.random() * 4.2 + 2.2 : Math.random() * 1.9 + 0.6,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -(Math.random() * 0.58 + 0.16),
+        alpha: largeBokeh ? Math.random() * 0.45 + 0.35 : Math.random() * 0.55 + 0.25,
+        orange: Math.random() > 0.55,
       };
     }
 
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
-      particles = Array.from({ length: count }, createParticle);
+      particles = Array.from({ length: count }, makeEmber);
     }
 
     function render() {
@@ -84,22 +87,22 @@
         const dx = p.x - pointer.x;
         const dy = p.y - pointer.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq < 12000 && distSq > 1) {
-          const force = (12000 - distSq) / 12000;
-          p.x += (dx / Math.sqrt(distSq)) * force * 2.4;
-          p.y += (dy / Math.sqrt(distSq)) * force * 2.4;
+        if (distSq < 11000 && distSq > 1) {
+          const force = (11000 - distSq) / 11000;
+          p.x += (dx / Math.sqrt(distSq)) * force * 2.2;
+          p.y += (dy / Math.sqrt(distSq)) * force * 2.2;
         }
 
-        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
+        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+        if (p.x < -12) p.x = w + 12;
+        if (p.x > w + 12) p.x = -12;
 
         ctx.save();
-        if (p.glow) {
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = 'rgba(255, 30, 45, 0.85)';
-        }
-        ctx.fillStyle = `${p.tone}${p.alpha})`;
+        ctx.shadowBlur = p.r > 2.2 ? 22 : 10;
+        ctx.shadowColor = p.orange ? 'rgba(255, 95, 38, 0.9)' : 'rgba(255, 24, 34, 0.9)';
+        ctx.fillStyle = p.orange
+          ? `rgba(255, 110, 48, ${p.alpha})`
+          : `rgba(255, 30, 40, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -119,21 +122,21 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. CURSOR GLOW, PORTRAIT PARALLAX & TYPING SUBTITLE
+     2. CURSOR GLOW, PORTRAIT PARALLAX & TYPING ROLE
      ------------------------------------------------------------------------ */
   function initCursorAndTypedRole() {
     const glow = document.getElementById('cursor-glow');
-    const stage = document.getElementById('portrait-stage');
+    const rig = document.getElementById('portrait-rig');
 
     if (!prefersReducedMotion) {
       window.addEventListener('mousemove', (e) => {
         if (glow) {
-          glow.style.transform = `translate3d(${e.clientX - 210}px, ${e.clientY - 210}px, 0)`;
+          glow.style.transform = `translate3d(${e.clientX - 220}px, ${e.clientY - 220}px, 0)`;
         }
-        if (stage) {
+        if (rig) {
           const nx = (e.clientX / window.innerWidth - 0.5) * 14;
           const ny = (e.clientY / window.innerHeight - 0.5) * 10;
-          stage.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+          rig.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
         }
       });
     }
@@ -142,46 +145,46 @@
     if (!roleEl || prefersReducedMotion) return;
 
     const roles = [
-      'Software & Web Developer',
-      'B.E. CSE Undergraduate',
-      'Problem Solver · 200+ LeetCode',
-      'Frontend & Systems Builder',
+      'SOFTWARE & WEB DEVELOPER',
+      'B.E. CSE UNDERGRADUATE',
+      '200+ LEETCODE SOLVED',
+      'FULL-STACK & DSA LEARNER',
     ];
     let rIdx = 0;
     let cIdx = roles[0].length;
     let deleting = true;
 
     function tick() {
-      const current = roles[rIdx];
+      const cur = roles[rIdx];
       if (deleting) {
         cIdx--;
-        roleEl.textContent = current.slice(0, cIdx);
+        roleEl.textContent = cur.slice(0, cIdx);
         if (cIdx <= 0) {
           deleting = false;
           rIdx = (rIdx + 1) % roles.length;
-          setTimeout(tick, 320);
+          setTimeout(tick, 300);
           return;
         }
-        setTimeout(tick, 38);
+        setTimeout(tick, 36);
       } else {
         cIdx++;
-        roleEl.textContent = current.slice(0, cIdx);
-        if (cIdx >= current.length) {
+        roleEl.textContent = cur.slice(0, cIdx);
+        if (cIdx >= cur.length) {
           deleting = true;
           setTimeout(tick, 1800);
           return;
         }
-        setTimeout(tick, 65);
+        setTimeout(tick, 62);
       }
     }
 
-    setTimeout(tick, 1800);
+    setTimeout(tick, 2200);
   }
 
   /* ------------------------------------------------------------------------
-     3. NAVIGATION, SCROLL PROGRESS, REVEAL & COUNTERS
+     3. NAVIGATION, SCROLL PROGRESS, REVEAL, COUNTERS & SKILL BARS
      ------------------------------------------------------------------------ */
-  function initNavigationAndScroll() {
+  function initScrollInteractions() {
     const navbar = document.getElementById('navbar');
     const progress = document.getElementById('scroll-progress');
     const menuToggle = document.getElementById('menu-toggle');
@@ -190,12 +193,11 @@
     const sections = document.querySelectorAll('main section[id]');
 
     window.addEventListener('scroll', () => {
-      const scrollY = window.scrollY;
-      if (navbar) navbar.classList.toggle('is-scrolled', scrollY > 30);
+      const y = window.scrollY;
+      if (navbar) navbar.classList.toggle('is-scrolled', y > 30);
       if (progress) {
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docH > 0 ? Math.min(100, (scrollY / docH) * 100) : 0;
-        progress.style.width = `${pct}%`;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
       }
     });
 
@@ -210,7 +212,6 @@
         link.addEventListener('click', () => {
           drawer.classList.remove('is-open');
           menuToggle.classList.remove('is-open');
-          menuToggle.setAttribute('aria-expanded', 'false');
         });
       });
     }
@@ -232,10 +233,14 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
+          const fill = entry.target.querySelector('.skill-fill');
+          if (fill && entry.target.dataset.pct) {
+            fill.style.width = `${entry.target.dataset.pct}%`;
+          }
           obs.unobserve(entry.target);
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.14 }
     );
     document.querySelectorAll('.reveal').forEach((el) => revObs.observe(el));
 
@@ -247,7 +252,7 @@
           const target = Number(el.dataset.target || 0);
           const start = performance.now();
           function step(now) {
-            const t = Math.min((now - start) / 1000, 1);
+            const t = Math.min((now - start) / 1050, 1);
             el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
             if (t < 1) requestAnimationFrame(step);
           }
@@ -255,45 +260,26 @@
           obs.unobserve(el);
         });
       },
-      { threshold: 0.4 }
+      { threshold: 0.45 }
     );
     document.querySelectorAll('.counter').forEach((el) => cntObs.observe(el));
   }
 
   /* ------------------------------------------------------------------------
-     4. INTERACTIVE SKILLS FILTER
-     ------------------------------------------------------------------------ */
-  function initSkillsFilter() {
-    const buttons = document.querySelectorAll('[data-skill-cat]');
-    const cards = document.querySelectorAll('.skill-card');
-
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cat = btn.dataset.skillCat || 'all';
-        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
-        cards.forEach((card) => {
-          const match = cat === 'all' || card.dataset.cat === cat;
-          card.classList.toggle('is-hidden', !match);
-        });
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     5. PROJECTS & INTERACTIVE IN-BROWSER DEMOS
+     4. PROJECTS CONTINUOUS SWEEPING CAROUSEL & INTERACTIVE LIVE DEMOS
      ------------------------------------------------------------------------ */
   const PROJECTS = [
     {
       key: 'hospital',
       cat: 'systems',
-      eyebrow: '01 · HEALTHCARE SYSTEM',
+      eyebrow: '01 · SYSTEM ARCHITECTURE',
       title: 'Smart Hospital Management System',
-      desc: 'Unified healthcare platform managing patient records and doctor availability, online appointment booking, access to online lab reports, and online pharmacy medicine booking.',
+      desc: 'Manages patient records and doctor availability in one system, with online appointment booking, online lab reports, and pharmacy medicine booking.',
       tags: ['Patient Records', 'Appointments', 'Lab Reports', 'Pharmacy'],
       highlights: [
         'Manages patient records and doctor availability in one unified system.',
-        'Supports online appointment booking and digital access to lab reports.',
-        'Includes integrated online pharmacy medicine booking.',
+        'Supports online appointment booking and access to online lab reports.',
+        'Includes online pharmacy medicine booking.',
       ],
       demoType: null,
     },
@@ -302,24 +288,24 @@
       cat: 'web',
       eyebrow: '02 · CODEALPHA INTERNSHIP',
       title: 'Calculator (JavaScript)',
-      desc: 'Responsive JavaScript calculator engineered during the CodeAlpha virtual internship with instant arithmetic evaluation and tactile neon keys.',
+      desc: 'Interactive JavaScript calculator built during the CodeAlpha virtual internship with responsive layout and instant evaluation.',
       tags: ['JavaScript', 'HTML5', 'CSS3', 'Live Demo'],
       highlights: [
-        'Developed as an official CodeAlpha Virtual Internship deliverable.',
-        'Launch the working JavaScript calculator directly inside the Live Demo modal.',
+        'Built as an official CodeAlpha Virtual Internship task.',
+        'Use the live working calculator directly below.',
       ],
       demoType: 'calculator',
     },
     {
       key: 'music',
       cat: 'web',
-      eyebrow: '03 · WEB AUDIO MEDIA',
+      eyebrow: '03 · MEDIA INTERFACE',
       title: 'Music Player (HTML)',
-      desc: 'HTML-based music player interface featuring track switching, interactive progress scrubbing, and real-time audio synthesizer playback.',
-      tags: ['HTML5', 'CSS3', 'Web Audio API', 'Live Demo'],
+      desc: 'HTML-based music player interface featuring track switching, interactive progress bar, and live Web Audio synth controls.',
+      tags: ['HTML5', 'CSS3', 'Web Audio', 'Live Demo'],
       highlights: [
-        'Custom dark-theme media player interface built with HTML & CSS.',
-        'Includes live working Web Audio playback controls in the Live Demo modal.',
+        'HTML-based music player project with dark-theme controls.',
+        'Test live Web Audio playback inside this modal.',
       ],
       demoType: 'music',
     },
@@ -328,11 +314,11 @@
       cat: 'web',
       eyebrow: '04 · CODEALPHA INTERNSHIP',
       title: 'Image Gallery (HTML)',
-      desc: 'Responsive HTML & CSS grid image gallery built for the CodeAlpha internship with clean card framing and interactive preview captions.',
-      tags: ['HTML5', 'CSS Grid', 'Interactive Preview', 'Live Demo'],
+      desc: 'Responsive HTML image gallery created for CodeAlpha with grid cards and interactive preview selection.',
+      tags: ['HTML5', 'CSS Grid', 'Gallery', 'Live Demo'],
       highlights: [
         'Built as an official CodeAlpha Frontend Developer internship task.',
-        'Test interactive gallery item selection inside the Live Demo modal.',
+        'Select any tile below to inspect its preview.',
       ],
       demoType: 'gallery',
     },
@@ -341,11 +327,11 @@
       cat: 'web',
       eyebrow: '05 · THIRANEX & CODEALPHA',
       title: 'Developer Portfolio (HTML)',
-      desc: 'Personal developer portfolio architectures engineered for CodeAlpha and Thiranex internships, now evolved into this red-neon interactive experience.',
-      tags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
+      desc: 'Personal portfolio builds engineered for CodeAlpha and Thiranex internships, alongside 200+ LeetCode and TCS CodeVita S13.',
+      tags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive'],
       highlights: [
-        'Built personal portfolio websites matching real specifications for CodeAlpha and Thiranex.',
-        'Combines animated canvas particles, glassmorphism cards, and live project demos.',
+        'Designed and built personal portfolio websites matching real specifications.',
+        'Showcases verified academic, internship, and coding milestones.',
       ],
       demoType: null,
     },
@@ -426,13 +412,8 @@
         if (k === 'C') { cur = ''; display.textContent = '0'; return; }
         if (k === 'DEL') { cur = cur.slice(0, -1); display.textContent = cur || '0'; return; }
         if (k === '=') {
-          try {
-            cur = String(evaluateMathExpression(cur || '0'));
-            display.textContent = cur;
-          } catch {
-            cur = '';
-            display.textContent = 'Error';
-          }
+          try { cur = String(evaluateMathExpression(cur || '0')); display.textContent = cur; }
+          catch { cur = ''; display.textContent = 'Error'; }
           return;
         }
         cur += k;
@@ -460,7 +441,7 @@
         <div class="demo-player__header">
           <div>
             <strong id="mp-title">${tracks[0].title}</strong>
-            <div style="font-size:0.78rem;color:var(--text-secondary);" id="mp-artist">${tracks[0].artist}</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);" id="mp-artist">${tracks[0].artist}</div>
           </div>
           <span style="font-family:var(--font-mono);font-size:0.7rem;color:#ff8570;" id="mp-status">PAUSED</span>
         </div>
@@ -544,7 +525,7 @@
       <div class="demo-gallery">
         ${items.map((it) => `<button type="button" class="demo-gallery__item" style="background:${it.bg}" data-label="${it.label}"><span>${it.label}</span></button>`).join('')}
       </div>
-      <p id="gallery-caption" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--text-secondary);">Click any tile to inspect preview caption.</p>
+      <p id="gallery-caption" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--text-soft);">Click any tile to inspect preview caption.</p>
     `;
     const cap = container.querySelector('#gallery-caption');
     container.querySelectorAll('.demo-gallery__item').forEach((btn) => {
@@ -552,51 +533,67 @@
     });
   }
 
-  function initProjects() {
-    const grid = document.getElementById('projects-grid');
+  function initProjectsMarquee() {
+    const track = document.getElementById('projects-track');
     const filterButtons = document.querySelectorAll('[data-proj-cat]');
     const modal = document.getElementById('project-modal');
     const modalContent = document.getElementById('modal-content');
     let cleanupDemo = null;
 
-    if (!grid) return;
+    if (!track) return;
 
-    grid.innerHTML = PROJECTS.map(
-      (p) => `
-      <article class="project-card glass-card reveal is-visible" data-cat="${p.cat}">
-        <div class="project-card__top">
-          <span>${p.eyebrow}</span>
-          <span>${p.demoType ? 'INTERACTIVE DEMO' : 'PROJECT'}</span>
-        </div>
-        <h3>${p.title}</h3>
-        <p>${p.desc}</p>
-        <div class="project-tags">
-          ${p.tags.map((t) => `<span>${t}</span>`).join('')}
-        </div>
-        <div class="project-card__actions">
-          <button type="button" class="btn btn--neon btn--xs" data-open-project="${p.key}">
-            ${p.demoType ? 'Launch Live Demo' : 'View Overview'} &nearr;
-          </button>
-          <a
-            href="https://github.com/SuchithKumar2007"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--ghost btn--xs"
-          >
-            GitHub &nearr;
-          </a>
-        </div>
-      </article>`
-    ).join('');
+    function buildSlides(list) {
+      const doubled = prefersReducedMotion ? list : [...list, ...list];
+      track.innerHTML = doubled
+        .map(
+          (p) => `
+          <article class="proj-slide glass-box" data-open-project="${p.key}" role="button" tabindex="0">
+            <div class="proj-slide__top">
+              <span>${p.eyebrow}</span>
+              <span>${p.demoType ? 'LIVE DEMO' : 'PROJECT'}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <div class="proj-tags">
+              ${p.tags.map((t) => `<span>${t}</span>`).join('')}
+            </div>
+            <div class="proj-slide__foot">
+              <span class="btn btn--neon btn--xs">${p.demoType ? 'Launch Live Demo' : 'Inspect'} &nearr;</span>
+              <a
+                href="https://github.com/SuchithKumar2007"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--ghost btn--xs"
+                data-stop-modal
+              >
+                GitHub &nearr;
+              </a>
+            </div>
+          </article>`
+        )
+        .join('');
+
+      track.querySelectorAll('[data-stop-modal]').forEach((a) => {
+        a.addEventListener('click', (e) => e.stopPropagation());
+      });
+
+      track.querySelectorAll('[data-open-project]').forEach((card) => {
+        card.addEventListener('click', () => openProjectModal(card.dataset.openProject));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openProjectModal(card.dataset.openProject);
+          }
+        });
+      });
+    }
 
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const cat = btn.dataset.projCat || 'all';
         filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-        grid.querySelectorAll('.project-card').forEach((card) => {
-          const match = cat === 'all' || card.dataset.cat === cat;
-          card.classList.toggle('is-hidden', !match);
-        });
+        const filtered = cat === 'all' ? PROJECTS : PROJECTS.filter((p) => p.cat === cat);
+        buildSlides(filtered);
       });
     });
 
@@ -633,20 +630,18 @@
       document.body.classList.remove('is-locked');
     }
 
-    grid.querySelectorAll('[data-open-project]').forEach((btn) => {
-      btn.addEventListener('click', () => openProjectModal(btn.dataset.openProject));
-    });
-
     document.querySelectorAll('[data-close-modal]').forEach((el) => {
       el.addEventListener('click', closeProjectModal);
     });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modal?.classList.contains('is-open')) closeProjectModal();
     });
+
+    buildSlides(PROJECTS);
   }
 
   /* ------------------------------------------------------------------------
-     6. CERTIFICATIONS GRID (ALL 8 RESUME / LINKEDIN CREDENTIALS)
+     5. CERTIFICATIONS GRID (ALL 8 CREDENTIALS)
      ------------------------------------------------------------------------ */
   const CERTIFICATIONS = [
     { num: '01', title: 'Data Structures & Algorithms', org: 'Simplilearn' },
@@ -665,7 +660,7 @@
 
     grid.innerHTML = CERTIFICATIONS.map(
       (c) => `
-      <article class="cert-card glass-card reveal is-visible">
+      <article class="cert-card glass-box reveal is-visible">
         <span class="cert-card__num">CERT // ${c.num}</span>
         <h3>${c.title}</h3>
         <p>${c.org}</p>
@@ -674,7 +669,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. CONTACT FORM & PHONE COPY
+     6. CONTACT FORM & PHONE COPY
      ------------------------------------------------------------------------ */
   function initContact() {
     const copyPhone = document.getElementById('copy-phone-btn');
@@ -716,12 +711,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initIntroSplash();
     hydrateMediaAndResume();
-    initRedParticleCanvas();
+    initRedBokehParticles();
     initCursorAndTypedRole();
-    initNavigationAndScroll();
-    initSkillsFilter();
-    initProjects();
+    initScrollInteractions();
+    initProjectsMarquee();
     initCertifications();
     initContact();
   });
