@@ -44,7 +44,7 @@
     let w = 0;
     let h = 0;
     let stars = [];
-    const count = prefersReducedMotion ? 55 : 160;
+    const count = prefersReducedMotion ? 55 : 165;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -56,7 +56,7 @@
         baseAlpha: Math.random() * 0.65 + 0.2,
         speed: Math.random() * 0.018 + 0.005,
         phase: Math.random() * Math.PI * 2,
-        warm: Math.random() > 0.65,
+        warm: Math.random() > 0.62,
       }));
     }
 
@@ -82,10 +82,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. HERO PARTICLE MORPH TEXT ("PORTFOLIO" -> SWIRL -> "SUCHITH")
+     2. HERO PARTICLE MORPH: "PORTFOLIO" -> SMOKE BURST -> "SUCHITH KUMAR V S"
      ------------------------------------------------------------------------ */
   function initParticleMorphWord() {
     const canvas = document.getElementById('particle-word-canvas');
+    const smokeEl = document.getElementById('hero-smoke');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -93,19 +94,21 @@
     let w = 0;
     let h = 0;
     let particles = [];
-    let phase = 'portfolio'; // 'portfolio' -> 'scatter' -> 'suchith'
+    let phase = 'portfolio';
     let pointer = { x: -9999, y: -9999 };
 
     function sampleWordPoints(word) {
       const off = document.createElement('canvas');
-      const ow = Math.max(320, Math.min(w, 1200));
-      const oh = Math.max(180, Math.round(h * 0.48));
+      const ow = Math.max(320, Math.min(w - 40, 1280));
+      const oh = Math.max(140, Math.round(h * 0.28));
       off.width = ow;
       off.height = oh;
       const octx = off.getContext('2d');
       if (!octx) return [];
 
-      const fontSize = Math.min(ow * 0.165, 165);
+      // Fit full "SUCHITH KUMAR V S" cleanly on one crisp upper-sky band
+      const targetScale = word.length > 10 ? 0.088 : 0.145;
+      const fontSize = Math.max(28, Math.min(ow * targetScale, word.length > 10 ? 94 : 150));
       octx.clearRect(0, 0, ow, oh);
       octx.fillStyle = '#ffffff';
       octx.textAlign = 'center';
@@ -115,13 +118,13 @@
 
       const data = octx.getImageData(0, 0, ow, oh).data;
       const pts = [];
-      const gap = w < 640 ? 5 : 6;
+      const gap = w < 640 ? 4 : 5;
       const offsetX = (w - ow) / 2;
-      const offsetY = h * 0.16;
+      const offsetY = h * 0.12;
 
       for (let y = 0; y < oh; y += gap) {
         for (let x = 0; x < ow; x += gap) {
-          if (data[(y * ow + x) * 4 + 3] > 140) {
+          if (data[(y * ow + x) * 4 + 3] > 135) {
             pts.push({ x: x + offsetX, y: y + offsetY });
           }
         }
@@ -133,32 +136,32 @@
       const targets = sampleWordPoints(word);
       if (!targets.length) return;
 
-      const count = Math.min(900, Math.max(targets.length, 420));
+      const count = Math.min(1350, Math.max(targets.length, 620));
       if (!particles.length) {
         particles = Array.from({ length: count }, (_, i) => {
           const t = targets[i % targets.length];
           return {
             x: Math.random() * w,
-            y: Math.random() * h * 0.7,
+            y: Math.random() * h * 0.48,
             tx: t.x,
             ty: t.y,
             vx: 0,
             vy: 0,
-            size: Math.random() * 1.8 + 0.9,
-            alpha: Math.random() * 0.55 + 0.35,
+            size: Math.random() * 1.55 + 0.75,
+            alpha: Math.random() * 0.55 + 0.4,
           };
         });
       } else {
         while (particles.length < count) {
           particles.push({
             x: Math.random() * w,
-            y: Math.random() * h * 0.6,
+            y: Math.random() * h * 0.45,
             tx: w / 2,
-            ty: h * 0.35,
+            ty: h * 0.24,
             vx: 0,
             vy: 0,
-            size: Math.random() * 1.8 + 0.9,
-            alpha: Math.random() * 0.55 + 0.35,
+            size: Math.random() * 1.55 + 0.75,
+            alpha: Math.random() * 0.55 + 0.4,
           });
         }
         for (let i = 0; i < particles.length; i++) {
@@ -172,16 +175,16 @@
     function scatterParticles() {
       for (let i = 0; i < particles.length; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = 120 + Math.random() * 260;
+        const dist = 110 + Math.random() * 240;
         particles[i].tx = particles[i].x + Math.cos(angle) * dist;
-        particles[i].ty = particles[i].y + Math.sin(angle) * (dist * 0.55);
+        particles[i].ty = particles[i].y + Math.sin(angle) * (dist * 0.48);
       }
     }
 
     function resize() {
       w = canvas.width = canvas.offsetWidth || window.innerWidth;
       h = canvas.height = canvas.offsetHeight || window.innerHeight;
-      assignTargets(phase === 'portfolio' ? 'PORTFOLIO' : 'SUCHITH');
+      assignTargets(phase === 'portfolio' ? 'PORTFOLIO' : 'SUCHITH KUMAR V S');
     }
 
     function animate() {
@@ -191,22 +194,22 @@
         const p = particles[i];
         const dx = p.tx - p.x;
         const dy = p.ty - p.y;
-        p.vx = (p.vx + dx * 0.045) * 0.82;
-        p.vy = (p.vy + dy * 0.045) * 0.82;
+        p.vx = (p.vx + dx * 0.048) * 0.82;
+        p.vy = (p.vy + dy * 0.048) * 0.82;
 
         const mx = p.x - pointer.x;
         const my = p.y - pointer.y;
         const distSq = mx * mx + my * my;
-        if (distSq < 8500 && distSq > 1) {
-          const force = (8500 - distSq) / 8500;
-          p.vx += (mx / Math.sqrt(distSq)) * force * 3.2;
-          p.vy += (my / Math.sqrt(distSq)) * force * 3.2;
+        if (distSq < 8000 && distSq > 1) {
+          const force = (8000 - distSq) / 8000;
+          p.vx += (mx / Math.sqrt(distSq)) * force * 3;
+          p.vy += (my / Math.sqrt(distSq)) * force * 3;
         }
 
         p.x += p.vx;
         p.y += p.vy;
 
-        ctx.fillStyle = `rgba(236, 228, 212, ${p.alpha})`;
+        ctx.fillStyle = `rgba(240, 233, 218, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -222,15 +225,20 @@
       setTimeout(() => {
         phase = 'scatter';
         scatterParticles();
-      }, 1050);
+        smokeEl?.classList.add('is-bursting');
+      }, 1250);
 
       setTimeout(() => {
-        phase = 'suchith';
-        assignTargets('SUCHITH');
-      }, 1550);
+        phase = 'fullname';
+        assignTargets('SUCHITH KUMAR V S');
+      }, 1800);
+
+      setTimeout(() => {
+        smokeEl?.classList.remove('is-bursting');
+      }, 2400);
     } else {
-      phase = 'suchith';
-      assignTargets('SUCHITH');
+      phase = 'fullname';
+      assignTargets('SUCHITH KUMAR V S');
       animate();
     }
 
@@ -243,7 +251,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. NAVIGATION & SCROLL REVEAL & COUNTERS
+     3. NAVIGATION, SCROLL REVEAL, RISING PILLARS & COUNTERS
      ------------------------------------------------------------------------ */
   function initNavAndScroll() {
     const navbar = document.getElementById('navbar');
@@ -251,6 +259,7 @@
     const mobileDrawer = document.getElementById('mobile-drawer');
     const links = document.querySelectorAll('.topbar__link');
     const sections = document.querySelectorAll('main section[id]');
+    const pillarsStage = document.getElementById('pillars-stage');
 
     window.addEventListener('scroll', () => {
       if (navbar) navbar.classList.toggle('is-scrolled', window.scrollY > 36);
@@ -295,6 +304,20 @@
     );
     document.querySelectorAll('.reveal').forEach((el) => revObs.observe(el));
 
+    if (pillarsStage) {
+      const pillarObs = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            pillarsStage.classList.add('is-risen');
+            obs.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.25 }
+      );
+      pillarObs.observe(pillarsStage);
+    }
+
     const cntObs = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
@@ -317,7 +340,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. 3D MONOLITH PROJECT STAGE & INTERACTIVE DEMOS
+     4. 3D SWEEPING MONOLITH PROJECT STAGE & INTERACTIVE DEMOS
      ------------------------------------------------------------------------ */
   const PROJECTS = [
     {
@@ -325,15 +348,15 @@
       eyebrow: 'SYSTEM ARCHITECTURE',
       titleHtml: 'Smart Hospital <em>Management</em>',
       titlePlain: 'Smart Hospital Management System',
-      desc: 'Unified healthcare system managing patient records and real-time doctor availability, online appointment booking, access to online lab reports, and pharmacy medicine booking.',
+      desc: 'Unified healthcare system managing patient records and doctor availability, online appointment booking, access to online lab reports, and online pharmacy medicine booking.',
       tags: ['PATIENT RECORDS', 'APPOINTMENTS', 'LAB REPORTS', 'PHARMACY'],
       orbitVal: 'HMS',
       orbitSub: 'UNIFIED CORE',
       cells: ['PT', 'DR', 'RX', 'LAB', 'APT', 'DB', 'UI', 'API'],
       highlights: [
         'Manages patient records and doctor availability in one centralized system.',
-        'Supports online appointment booking and direct access to online lab reports.',
-        'Includes online pharmacy medicine booking for end-to-end care coordination.',
+        'Supports online appointment booking and access to online lab reports.',
+        'Includes online pharmacy medicine booking.',
       ],
       demoType: null,
     },
@@ -342,13 +365,13 @@
       eyebrow: 'CODEALPHA INTERNSHIP',
       titleHtml: 'Calculator <em>(JavaScript)</em>',
       titlePlain: 'Calculator (JavaScript)',
-      desc: 'Interactive JavaScript calculator built during the CodeAlpha virtual internship with responsive grid keys, clean operator logic, and instant evaluation.',
+      desc: 'JavaScript calculator project built during the CodeAlpha frontend internship with responsive keys and instant evaluation.',
       tags: ['JAVASCRIPT', 'HTML5', 'CSS3', 'LIVE DEMO'],
       orbitVal: 'JS',
       orbitSub: '12 × 8 = 96',
       cells: ['7', '8', '9', '÷', '4', '5', '6', '×'],
       highlights: [
-        'Built as an official CodeAlpha Virtual Internship deliverable using HTML, CSS, and JavaScript.',
+        'Built as an official CodeAlpha Virtual Internship task.',
         'Try the live working calculator inside this modal.',
       ],
       demoType: 'calculator',
@@ -358,14 +381,14 @@
       eyebrow: 'MEDIA INTERFACE',
       titleHtml: 'Music Player <em>(HTML)</em>',
       titlePlain: 'Music Player (HTML)',
-      desc: 'HTML-based music player featuring track switching, timeline scrubbing, and calm dark-mode audio interface controls.',
-      tags: ['HTML5', 'CSS3', 'WEB AUDIO', 'LIVE DEMO'],
+      desc: 'HTML-based music player project featuring track switching, playback progress scrubbing, and dark-mode controls.',
+      tags: ['HTML', 'CSS', 'WEB AUDIO', 'LIVE DEMO'],
       orbitVal: '▶',
       orbitSub: 'AUDIO ENGINE',
       cells: ['◄◄', '▶', '❚❚', '►►', '01', '02', '03', 'EQ'],
       highlights: [
-        'Built with semantic HTML and custom dark interface controls.',
-        'Test the live interactive Web Audio preview right below.',
+        'HTML-based music player project with clean media controls.',
+        'Test the live Web Audio preview below.',
       ],
       demoType: 'music',
     },
@@ -374,31 +397,31 @@
       eyebrow: 'CODEALPHA INTERNSHIP',
       titleHtml: 'Image Gallery <em>(HTML)</em>',
       titlePlain: 'Image Gallery (HTML)',
-      desc: 'Responsive HTML & CSS image gallery created during the CodeAlpha internship with structured grid layout and lightbox inspection.',
-      tags: ['HTML5', 'CSS GRID', 'LIGHTBOX', 'LIVE DEMO'],
+      desc: 'HTML image gallery project created during the CodeAlpha internship with responsive grid layout and interactive preview.',
+      tags: ['HTML', 'CSS GRID', 'LIGHTBOX', 'LIVE DEMO'],
       orbitVal: '6×',
       orbitSub: 'GRID VIEW',
       cells: ['01', '02', '03', '04', '05', '06', 'HD', 'UI'],
       highlights: [
-        'Delivered as a CodeAlpha Frontend Developer internship task.',
-        'Click any tile below to inspect its preview caption.',
+        'Built as an official CodeAlpha Frontend Developer internship task.',
+        'Select any tile below to inspect its preview.',
       ],
       demoType: 'gallery',
     },
     {
       key: 'dsa',
-      eyebrow: 'PORTFOLIO & ALGORITHMS',
+      eyebrow: 'PORTFOLIO & COMPETITIVE CODING',
       titleHtml: 'CodeVita &amp; <em>200+ LeetCode</em>',
-      titlePlain: 'DSA Vault & Portfolio Builds',
-      desc: '200+ LeetCode problems solved and TCS CodeVita Season 13 participation alongside personal portfolio builds for CodeAlpha and Thiranex internships.',
+      titlePlain: 'Portfolio (HTML) & DSA Achievements',
+      desc: 'Personal portfolio builds for CodeAlpha and Thiranex internships alongside 200+ solved problems on LeetCode and TCS CodeVita Season 13.',
       tags: ['C / C++', 'JAVA', 'PYTHON', 'DSA'],
       orbitVal: '200+',
       orbitSub: 'LEETCODE & S13',
       cells: ['C', 'C++', 'JV', 'PY', 'DP', 'BFS', 'DFS', 'S13'],
       highlights: [
-        'Solved 200+ problems on LeetCode across C, C++, Java, and Python.',
+        'Solved 200+ problems on LeetCode.',
         'Participated in TCS CodeVita Season 13.',
-        'Built specification-driven portfolio sites for CodeAlpha and Thiranex.',
+        'Built portfolio websites for CodeAlpha and Thiranex internships.',
       ],
       demoType: null,
     },
@@ -615,6 +638,7 @@
 
   function initWorkStage() {
     let activeIdx = 0;
+    const layoutEl = document.getElementById('work-layout');
     const counterEl = document.getElementById('work-counter');
     const titleEl = document.getElementById('work-title');
     const descEl = document.getElementById('work-desc');
@@ -636,6 +660,7 @@
     }
 
     function renderProject(p) {
+      if (layoutEl) layoutEl.classList.toggle('is-flipped', activeIdx % 2 === 1);
       if (counterEl) counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(PROJECTS.length).padStart(2, '0')}`;
       if (titleEl) titleEl.innerHTML = p.titleHtml;
       if (descEl) descEl.textContent = p.desc;
@@ -674,7 +699,7 @@
         setTimeout(() => {
           renderProject(PROJECTS[activeIdx]);
           cardEl.classList.remove('is-switching');
-        }, 160);
+        }, 200);
       } else {
         renderProject(PROJECTS[activeIdx]);
       }
@@ -869,7 +894,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. THE JOURNEY: 3D PORTAL TUNNEL MILESTONES
+     6. THE JOURNEY: CONTINUOUS 3D PORTAL TUNNEL MILESTONES
      ------------------------------------------------------------------------ */
   const JOURNEY_STEPS = [
     {
@@ -877,28 +902,28 @@
       year: '2025',
       title: 'B.E., Computer Science & Engineering',
       org: 'SRM Easwari Engineering College, Chennai · 2025–2029 (Expected)',
-      detail: 'Building strong foundations in C, C++, Java, Python, Data Structures & Algorithms, Object-Oriented Programming, web technologies, databases, and networking.',
+      detail: 'Building skills in programming (C, Java, Python, C++), web technologies (HTML, CSS), data structures, databases, and networking.',
     },
     {
       eyebrow: '004 // THE JOURNEY · 02',
       year: '2026',
       title: 'Frontend Developer Intern — CodeAlpha (Virtual)',
       org: '20 Jun 2026 – 20 Jul 2026',
-      detail: 'Built a JavaScript calculator, a personal portfolio website, and an HTML image gallery as internship tasks using HTML and CSS.',
+      detail: 'Built a calculator, a portfolio website, and an image gallery as internship tasks; worked on frontend development using HTML and CSS.',
     },
     {
       eyebrow: '004 // THE JOURNEY · 03',
       year: '2026',
       title: 'Web Development Intern — Thiranex (Virtual)',
       org: '5 Sep 2026 – 4 Oct 2026',
-      detail: 'Designed and built a specification-driven personal portfolio website with structured responsive layout.',
+      detail: 'Designed and built a portfolio website based on the given specifications.',
     },
     {
       eyebrow: '004 // THE JOURNEY · 04',
       year: '2026',
       title: 'Fusion Edge’26 & Design Thinking Bootcamp',
       org: 'SRM Easwari Engineering College · 25 Sep 2026',
-      detail: 'Participated in the 7-hour Fusion Edge’26 Design Challenge (Next-Gen Design Club & Dept. of Mechanical Engineering) and Design Thinking Bootcamp by Startup Peravai.',
+      detail: 'Participated in a 7-hour design challenge organized by Next-Gen Design Club & Dept. of Mechanical Engineering, plus Design Thinking Bootcamp by Startup Peravai.',
     },
   ];
 
@@ -908,7 +933,7 @@
     const titleEl = document.getElementById('journey-title');
     const orgEl = document.getElementById('journey-org');
     const detailEl = document.getElementById('journey-detail');
-    const frames = document.querySelectorAll('.portal-frame');
+    const tunnelEl = document.getElementById('journey-tunnel');
     const chips = document.querySelectorAll('.year-chip');
 
     chips.forEach((chip) => {
@@ -926,16 +951,99 @@
         if (orgEl) orgEl.textContent = item.org;
         if (detailEl) detailEl.textContent = item.detail;
 
-        frames.forEach((f, fIdx) => {
-          const scale = 1 + ((idx + fIdx) % 4) * 0.04;
-          f.style.transform = `scale(${scale})`;
-        });
+        if (tunnelEl) {
+          tunnelEl.classList.add('is-warping');
+          setTimeout(() => tunnelEl.classList.remove('is-warping'), 900);
+        }
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     7. CONTACT FORM & PHONE COPY
+     7. EIGHT CERTIFICATIONS: 3D ARCHED ORBITAL CAROUSEL
+     ------------------------------------------------------------------------ */
+  const CERTIFICATIONS = [
+    { num: '01', title: 'Data Structures & Algorithms', org: 'Simplilearn' },
+    { num: '02', title: 'Python', org: 'Programming Certification' },
+    { num: '03', title: 'Network Defense', org: 'Cisco Networking Academy' },
+    { num: '04', title: 'Endpoint Security', org: 'Cisco Networking Academy' },
+    { num: '05', title: 'Introduction to Internet of Things', org: 'NPTEL' },
+    { num: '06', title: 'Management Information System', org: 'NPTEL' },
+    { num: '07', title: 'AI Data Strategy', org: 'MongoDB University' },
+    { num: '08', title: 'MongoDB Basics for Students', org: 'MongoDB University' },
+  ];
+
+  function initCertificationsCarousel() {
+    const container = document.getElementById('certs-carousel');
+    if (!container) return;
+
+    let centerIdx = 0;
+
+    container.innerHTML = CERTIFICATIONS.map(
+      (c, i) => `
+      <article class="cert-card" data-cert-idx="${i}">
+        <span class="cert-card__num">${c.num}</span>
+        <h3>${c.title}</h3>
+        <p>${c.org}</p>
+      </article>`
+    ).join('');
+
+    const cards = container.querySelectorAll('.cert-card');
+
+    function layout() {
+      const total = CERTIFICATIONS.length;
+      const spreadX = window.innerWidth < 640 ? 150 : 210;
+
+      cards.forEach((card, i) => {
+        let offset = i - centerIdx;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+
+        const absOff = Math.abs(offset);
+        const visible = absOff <= 2;
+        const tx = offset * spreadX;
+        const tz = -absOff * 115;
+        const ry = -offset * 18;
+        const ty = absOff * 12;
+
+        card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${ry}deg)`;
+        card.style.opacity = visible ? String(Math.max(0.35, 1 - absOff * 0.28)) : '0';
+        card.style.pointerEvents = visible ? 'auto' : 'none';
+        card.style.zIndex = String(10 - absOff);
+        card.classList.toggle('is-center', offset === 0);
+      });
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        centerIdx = Number(card.dataset.certIdx || 0);
+        layout();
+      });
+    });
+
+    document.getElementById('cert-prev')?.addEventListener('click', () => {
+      centerIdx = (centerIdx - 1 + CERTIFICATIONS.length) % CERTIFICATIONS.length;
+      layout();
+    });
+
+    document.getElementById('cert-next')?.addEventListener('click', () => {
+      centerIdx = (centerIdx + 1) % CERTIFICATIONS.length;
+      layout();
+    });
+
+    layout();
+    window.addEventListener('resize', layout);
+
+    if (!prefersReducedMotion) {
+      setInterval(() => {
+        centerIdx = (centerIdx + 1) % CERTIFICATIONS.length;
+        layout();
+      }, 3600);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     8. CONTACT FORM & PHONE COPY
      ------------------------------------------------------------------------ */
   function initContact() {
     const copyPhone = document.getElementById('copy-phone-btn');
@@ -984,6 +1092,7 @@
     initWorkStage();
     initToolkitConstellation();
     initJourneyTunnel();
+    initCertificationsCarousel();
     initContact();
   });
 })();
