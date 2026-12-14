@@ -6,7 +6,7 @@
   <title>S. — SUCHITH KUMAR V S | Portfolio</title>
   <meta
     name="description"
-    content="Portfolio of Suchith Kumar V S — B.E. Computer Science & Engineering at SRM Easwari Engineering College, Chennai."
+    content="Portfolio of Suchith Kumar V S — B.E. Computer Science & Engineering at SRM Easwari Engineering College, Chennai. Software & Web Developer."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,11 +15,17 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script src="assets/media-bundle.js"></script>
 </head>
 <body>
-  <!-- Deep Space Starfield & Volumetric Mist -->
+  <!-- Interactive Cosmic Cursor Glow -->
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Deep Space Starfield, Shooting Stars & Volumetric Mist -->
   <canvas id="universe-canvas" aria-hidden="true"></canvas>
   <div class="cosmic-mist" aria-hidden="true">
+    <div class="nebula-glow nebula-glow--left"></div>
+    <div class="nebula-glow nebula-glow--right"></div>
     <div class="mist-layer mist-layer--back"></div>
     <div class="mist-layer mist-layer--front"></div>
     <div class="horizon-glow"></div>
@@ -61,7 +67,7 @@
 
   <main>
     <!-- ====================================================================
-         01. HERO: PORTFOLIO -> SWIRL -> SUCHITH KUMAR V S (UNOBSTRUCTED)
+         01. HERO: PORTFOLIO -> SWIRL -> SUCHITH KUMAR V S + STUDIO PORTRAIT
          ==================================================================== -->
     <section id="hero" class="hero">
       <canvas id="particle-word-canvas" class="particle-word-canvas" aria-hidden="true"></canvas>
@@ -70,13 +76,25 @@
       <div class="hero__stage">
         <div class="hero__portrait-wrap" id="hero-portrait-wrap">
           <div class="hero__portrait-halo"></div>
-          <img
-            src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
-            data-portrait-src
-            alt="Suchith Kumar V S studio portrait"
-            class="hero__portrait-img"
-          />
-          <div class="hero__portrait-mist"></div>
+          <div class="hero__portrait-ring" aria-hidden="true"></div>
+          <div class="hero__portrait-frame">
+            <img
+              id="hero-portrait-img"
+              data-portrait-src
+              src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
+              alt="Suchith Kumar V S studio portrait"
+              class="hero__portrait-img"
+            />
+            <div class="hero__portrait-vignette" aria-hidden="true"></div>
+          </div>
+          <script>
+            (function () {
+              var img = document.getElementById('hero-portrait-img');
+              var uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
+              if (img) img.src = uri || 'assets/portrait.jpg';
+            })();
+          </script>
+          <div class="hero__portrait-mist" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -95,7 +113,15 @@
           >
             in/suchith-kumar-v-s-922927381
           </a>
-          <a href="#summary" class="scroll-pill">Scroll &darr;</a>
+          <a
+            href="assets/Suchith_Kumar_Resume.pdf"
+            download="Suchith_Kumar_V_S_Resume.pdf"
+            data-resume-download
+            class="scroll-pill"
+          >
+            Resume &nearr;
+          </a>
+          <a href="#summary" class="scroll-pill">Explore &darr;</a>
         </div>
       </div>
     </section>
@@ -104,7 +130,7 @@
          02. SOLAR ECLIPSE HALO + RESUME SUMMARY + METRICS
          ==================================================================== -->
     <section id="summary" class="section section--eclipse">
-      <div class="eclipse-halo" aria-hidden="true">
+      <div class="eclipse-halo" id="eclipse-halo" aria-hidden="true">
         <div class="eclipse-halo__ring"></div>
         <div class="eclipse-halo__core"></div>
       </div>
@@ -164,8 +190,8 @@
               <button type="button" id="proj-prev" class="circle-btn" aria-label="Previous project">&larr;</button>
               <button type="button" id="proj-next" class="circle-btn" aria-label="Next project">&rarr;</button>
             </div>
-            <button type="button" id="proj-inspect-btn" class="pill-btn">
-              <span>Inspect Project</span>
+            <button type="button" id="proj-inspect-btn" class="pill-btn pill-btn--light">
+              <span id="proj-inspect-label">Inspect Project</span>
               <span aria-hidden="true">&nearr;</span>
             </button>
           </div>
@@ -174,7 +200,7 @@
         </div>
 
         <div class="work__stage reveal reveal--delay">
-          <div class="spotlight-beam" id="spotlight-beam" aria-hidden="true"></div>
+          <div class="spotlight-beam" aria-hidden="true"></div>
           <div class="monolith-card" id="monolith-card" role="button" tabindex="0" aria-label="Open project details">
             <div class="monolith-card__inner" id="monolith-visual"></div>
           </div>
@@ -365,13 +391,13 @@
          08. CONTACT HORIZON + CELESTIAL MOON + LINKEDIN ID
          ==================================================================== -->
     <section id="contact" class="section section--contact">
-      <div class="moon-sphere" aria-hidden="true"></div>
+      <div class="moon-sphere" id="moon-sphere" aria-hidden="true"></div>
 
       <div class="container contact__content reveal">
         <p class="eyebrow">006 // CONNECT</p>
         <h2 class="section-display">SUCHITH KUMAR <em>V S</em></h2>
         <p class="contact__subtitle">
-          Chennai, Tamil Nadu · +91 9566266017 · suchith047kumar@gmail.com<br />
+          Chennai, Tamil Nadu · Languages: English, Tamil · +91 9566266017 · suchith047kumar@gmail.com<br />
           LinkedIn ID:
           <a
             href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
@@ -464,7 +490,6 @@
     </div>
   </div>
 
-  <script src="assets/media-bundle.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

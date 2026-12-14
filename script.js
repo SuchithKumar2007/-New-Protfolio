@@ -8,14 +8,16 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------------
-     0. PORTRAIT & RESUME HYDRATION
+     0. PORTRAIT & RESUME HYDRATION (GUARANTEED RENDER ON GITHUB / VERCEL)
      ------------------------------------------------------------------------ */
-  function hydrateMediaBundle() {
-    const media = window.__PORTFOLIO_MEDIA__;
-    const portraitSrc = (media && media.portraitDataUri) || 'assets/portrait.jpg';
-
+  function hydrateMediaAndResume() {
+    const uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
     document.querySelectorAll('[data-portrait-src]').forEach((img) => {
-      img.src = portraitSrc;
+      if (uri) {
+        img.src = uri;
+      } else if (!img.getAttribute('src') || img.getAttribute('src').startsWith('data:image/gif')) {
+        img.src = 'assets/portrait.jpg';
+      }
     });
 
     if (window.location.protocol.startsWith('http')) {
@@ -33,7 +35,37 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. DEEP-SPACE TWINKLING STARFIELD CANVAS
+     0B. CURSOR SPOTLIGHT & SUBTLE 3D PARALLAX
+     ------------------------------------------------------------------------ */
+  function initParallaxAndCursor() {
+    if (prefersReducedMotion) return;
+
+    const glow = document.getElementById('cursor-glow');
+    const portrait = document.getElementById('hero-portrait-wrap');
+    const eclipse = document.getElementById('eclipse-halo');
+    const moon = document.getElementById('moon-sphere');
+
+    window.addEventListener('mousemove', (e) => {
+      if (glow) {
+        glow.style.transform = `translate3d(${e.clientX - 220}px, ${e.clientY - 220}px, 0)`;
+      }
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+
+      if (portrait) {
+        portrait.style.transform = `translate3d(${nx * 14}px, ${ny * 10}px, 0)`;
+      }
+      if (eclipse) {
+        eclipse.style.transform = `translate(calc(-50% + ${nx * -18}px), calc(-50% + ${ny * -14}px))`;
+      }
+      if (moon) {
+        moon.style.transform = `translate3d(${nx * -22}px, ${ny * -16}px, 0)`;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     1. DEEP-SPACE TWINKLING STARFIELD + SHOOTING STARS CANVAS
      ------------------------------------------------------------------------ */
   function initUniverseStarfield() {
     const canvas = document.getElementById('universe-canvas');
@@ -44,7 +76,8 @@
     let w = 0;
     let h = 0;
     let stars = [];
-    const count = prefersReducedMotion ? 55 : 165;
+    let meteors = [];
+    const count = prefersReducedMotion ? 55 : 185;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -53,15 +86,28 @@
         x: Math.random() * w,
         y: Math.random() * h * 0.85,
         r: Math.random() * 1.45 + 0.35,
-        baseAlpha: Math.random() * 0.65 + 0.2,
+        baseAlpha: Math.random() * 0.65 + 0.22,
         speed: Math.random() * 0.018 + 0.005,
         phase: Math.random() * Math.PI * 2,
-        warm: Math.random() > 0.62,
+        warm: Math.random() > 0.6,
       }));
+    }
+
+    function spawnMeteor() {
+      if (prefersReducedMotion || meteors.length > 2) return;
+      meteors.push({
+        x: Math.random() * w * 0.85,
+        y: Math.random() * h * 0.35,
+        vx: 7 + Math.random() * 5,
+        vy: 3 + Math.random() * 2.5,
+        len: 75 + Math.random() * 65,
+        life: 1,
+      });
     }
 
     function render() {
       ctx.clearRect(0, 0, w, h);
+
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         s.phase += s.speed;
@@ -73,7 +119,29 @@
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (!prefersReducedMotion) requestAnimationFrame(render);
+
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.len, m.y - m.len * 0.42);
+        grad.addColorStop(0, `rgba(244, 240, 232, ${m.life})`);
+        grad.addColorStop(1, 'rgba(232, 222, 203, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.len, m.y - m.len * 0.42);
+        ctx.stroke();
+
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= 0.022;
+        if (m.life <= 0) meteors.splice(i, 1);
+      }
+
+      if (!prefersReducedMotion) {
+        if (Math.random() < 0.008) spawnMeteor();
+        requestAnimationFrame(render);
+      }
     }
 
     resize();
@@ -99,16 +167,15 @@
 
     function sampleWordPoints(word) {
       const off = document.createElement('canvas');
-      const ow = Math.max(320, Math.min(w - 40, 1280));
-      const oh = Math.max(140, Math.round(h * 0.28));
+      const ow = Math.max(320, Math.min(w - 32, 1320));
+      const oh = Math.max(130, Math.round(h * 0.24));
       off.width = ow;
       off.height = oh;
       const octx = off.getContext('2d');
       if (!octx) return [];
 
-      // Fit full "SUCHITH KUMAR V S" cleanly on one crisp upper-sky band
-      const targetScale = word.length > 10 ? 0.088 : 0.145;
-      const fontSize = Math.max(28, Math.min(ow * targetScale, word.length > 10 ? 94 : 150));
+      const targetScale = word.length > 10 ? 0.086 : 0.145;
+      const fontSize = Math.max(26, Math.min(ow * targetScale, word.length > 10 ? 92 : 148));
       octx.clearRect(0, 0, ow, oh);
       octx.fillStyle = '#ffffff';
       octx.textAlign = 'center';
@@ -120,11 +187,11 @@
       const pts = [];
       const gap = w < 640 ? 4 : 5;
       const offsetX = (w - ow) / 2;
-      const offsetY = h * 0.12;
+      const offsetY = h * 0.1;
 
       for (let y = 0; y < oh; y += gap) {
         for (let x = 0; x < ow; x += gap) {
-          if (data[(y * ow + x) * 4 + 3] > 135) {
+          if (data[(y * ow + x) * 4 + 3] > 130) {
             pts.push({ x: x + offsetX, y: y + offsetY });
           }
         }
@@ -136,19 +203,19 @@
       const targets = sampleWordPoints(word);
       if (!targets.length) return;
 
-      const count = Math.min(1350, Math.max(targets.length, 620));
+      const count = Math.min(1400, Math.max(targets.length, 650));
       if (!particles.length) {
         particles = Array.from({ length: count }, (_, i) => {
           const t = targets[i % targets.length];
           return {
             x: Math.random() * w,
-            y: Math.random() * h * 0.48,
+            y: Math.random() * h * 0.45,
             tx: t.x,
             ty: t.y,
             vx: 0,
             vy: 0,
-            size: Math.random() * 1.55 + 0.75,
-            alpha: Math.random() * 0.55 + 0.4,
+            size: Math.random() * 1.55 + 0.8,
+            alpha: Math.random() * 0.52 + 0.44,
           };
         });
       } else {
@@ -157,11 +224,11 @@
             x: Math.random() * w,
             y: Math.random() * h * 0.45,
             tx: w / 2,
-            ty: h * 0.24,
+            ty: h * 0.22,
             vx: 0,
             vy: 0,
-            size: Math.random() * 1.55 + 0.75,
-            alpha: Math.random() * 0.55 + 0.4,
+            size: Math.random() * 1.55 + 0.8,
+            alpha: Math.random() * 0.52 + 0.44,
           });
         }
         for (let i = 0; i < particles.length; i++) {
@@ -175,9 +242,9 @@
     function scatterParticles() {
       for (let i = 0; i < particles.length; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = 110 + Math.random() * 240;
+        const dist = 100 + Math.random() * 230;
         particles[i].tx = particles[i].x + Math.cos(angle) * dist;
-        particles[i].ty = particles[i].y + Math.sin(angle) * (dist * 0.48);
+        particles[i].ty = particles[i].y + Math.sin(angle) * (dist * 0.46);
       }
     }
 
@@ -194,8 +261,8 @@
         const p = particles[i];
         const dx = p.tx - p.x;
         const dy = p.ty - p.y;
-        p.vx = (p.vx + dx * 0.048) * 0.82;
-        p.vy = (p.vy + dy * 0.048) * 0.82;
+        p.vx = (p.vx + dx * 0.052) * 0.81;
+        p.vy = (p.vy + dy * 0.052) * 0.81;
 
         const mx = p.x - pointer.x;
         const my = p.y - pointer.y;
@@ -209,7 +276,7 @@
         p.x += p.vx;
         p.y += p.vy;
 
-        ctx.fillStyle = `rgba(240, 233, 218, ${p.alpha})`;
+        ctx.fillStyle = `rgba(244, 238, 224, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -226,16 +293,16 @@
         phase = 'scatter';
         scatterParticles();
         smokeEl?.classList.add('is-bursting');
-      }, 1250);
+      }, 950);
 
       setTimeout(() => {
         phase = 'fullname';
         assignTargets('SUCHITH KUMAR V S');
-      }, 1800);
+      }, 1450);
 
       setTimeout(() => {
         smokeEl?.classList.remove('is-bursting');
-      }, 2400);
+      }, 2100);
     } else {
       phase = 'fullname';
       assignTargets('SUCHITH KUMAR V S');
@@ -643,6 +710,7 @@
     const titleEl = document.getElementById('work-title');
     const descEl = document.getElementById('work-desc');
     const tagsEl = document.getElementById('work-tags');
+    const inspectLabelEl = document.getElementById('proj-inspect-label');
     const cardEl = document.getElementById('monolith-card');
     const visualEl = document.getElementById('monolith-visual');
     const dotsEl = document.getElementById('work-dots');
@@ -665,6 +733,7 @@
       if (titleEl) titleEl.innerHTML = p.titleHtml;
       if (descEl) descEl.textContent = p.desc;
       if (tagsEl) tagsEl.innerHTML = p.tags.map((t) => `<span>${t}</span>`).join('');
+      if (inspectLabelEl) inspectLabelEl.textContent = p.demoType ? 'Launch Live Demo' : 'Inspect Project';
       if (dotsEl) {
         dotsEl.querySelectorAll('.work__dot').forEach((d, idx) => d.classList.toggle('is-active', idx === activeIdx));
       }
@@ -846,7 +915,7 @@
           if (dist < 1.15) {
             const lit = a.group === activeGroup || b.group === activeGroup;
             ctx.strokeStyle = lit
-              ? 'rgba(232, 222, 203, 0.34)'
+              ? 'rgba(232, 222, 203, 0.36)'
               : 'rgba(255, 255, 255, 0.08)';
             ctx.lineWidth = lit ? 1.1 : 0.7;
             ctx.beginPath();
@@ -858,7 +927,7 @@
       }
 
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.55);
-      coreGrad.addColorStop(0, 'rgba(232, 222, 203, 0.14)');
+      coreGrad.addColorStop(0, 'rgba(232, 222, 203, 0.16)');
       coreGrad.addColorStop(1, 'rgba(232, 222, 203, 0)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
@@ -872,10 +941,10 @@
         const depthAlpha = Math.max(0.28, (p.pz + 1.2) / 2.2);
 
         ctx.fillStyle = isLit
-          ? `rgba(232, 222, 203, ${Math.min(1, depthAlpha + 0.2)})`
+          ? `rgba(232, 222, 203, ${Math.min(1, depthAlpha + 0.22)})`
           : `rgba(255, 255, 255, ${depthAlpha * 0.55})`;
         ctx.beginPath();
-        ctx.arc(p.px, p.py, isLit ? 4.2 * p.scale : 2.6 * p.scale, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, isLit ? 4.4 * p.scale : 2.6 * p.scale, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.font = `${isLit ? '600' : '400'} ${Math.round(11 * p.scale)}px "JetBrains Mono", monospace`;
@@ -1085,7 +1154,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    hydrateMediaBundle();
+    hydrateMediaAndResume();
+    initParallaxAndCursor();
     initUniverseStarfield();
     initParticleMorphWord();
     initNavAndScroll();
