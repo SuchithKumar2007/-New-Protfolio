@@ -3,493 +3,666 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S. — SUCHITH KUMAR V S | Portfolio</title>
+  <title>SUCHITH KUMAR V S | Software &amp; Web Developer Portfolio</title>
   <meta
     name="description"
-    content="Portfolio of Suchith Kumar V S — B.E. Computer Science & Engineering at SRM Easwari Engineering College, Chennai. Software & Web Developer."
+    content="Portfolio of Suchith Kumar V S — B.E. Computer Science and Engineering student at SRM Easwari Engineering College, Chennai. C, C++, Java, Python, HTML, CSS, JavaScript, MongoDB."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <!-- Load portrait data URI synchronously before body renders so static deployments always display the photo -->
   <script src="assets/media-bundle.js"></script>
 </head>
 <body>
-  <!-- Interactive Cosmic Cursor Glow -->
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Interactive Red Neon Cursor Spotlight -->
   <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
 
-  <!-- Deep Space Starfield, Shooting Stars & Volumetric Mist -->
-  <canvas id="universe-canvas" aria-hidden="true"></canvas>
-  <div class="cosmic-mist" aria-hidden="true">
-    <div class="nebula-glow nebula-glow--left"></div>
-    <div class="nebula-glow nebula-glow--right"></div>
-    <div class="mist-layer mist-layer--back"></div>
-    <div class="mist-layer mist-layer--front"></div>
-    <div class="horizon-glow"></div>
+  <!-- Animated Red Ember Particle Canvas & Crimson Nebula Backdrop -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div class="neon-backdrop" aria-hidden="true">
+    <div class="neon-orb neon-orb--top"></div>
+    <div class="neon-orb neon-orb--left"></div>
+    <div class="neon-orb neon-orb--right"></div>
+    <div class="grid-overlay"></div>
   </div>
 
-  <!-- Minimalist Top Bar -->
-  <header id="navbar" class="topbar">
-    <div class="topbar__inner">
-      <a href="#hero" class="monogram" aria-label="Suchith home">S<span>.</span></a>
+  <!-- Sticky Glassmorphic Navigation -->
+  <header id="navbar" class="navbar">
+    <div class="container navbar__inner">
+      <a href="#home" class="brand" aria-label="Suchith Kumar V S Home">
+        <span class="brand__mark">&lt;S/&gt;</span>
+        <span class="brand__name">SUCHITH<span>.</span></span>
+      </a>
 
-      <nav class="topbar__nav" aria-label="Primary navigation">
-        <a href="#work" class="topbar__link">Work</a>
-        <a href="#toolkit" class="topbar__link">Skills</a>
-        <a href="#journey" class="topbar__link">Journey</a>
-        <a href="#certifications" class="topbar__link">Certificates</a>
-        <a href="#contact" class="topbar__link">Contact</a>
+      <nav class="navbar__links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link is-active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#internships" class="nav-link">Internships</a>
+        <a href="#certifications" class="nav-link">Certifications</a>
+        <a href="#achievements" class="nav-link">Achievements</a>
+        <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
-      <button
-        id="menu-toggle"
-        class="menu-toggle"
-        type="button"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-      >
-        <span></span>
-        <span></span>
-      </button>
+      <div class="navbar__actions">
+        <a
+          href="assets/Suchith_Kumar_Resume.pdf"
+          download="Suchith_Kumar_V_S_Resume.pdf"
+          data-resume-download
+          class="btn btn--neon btn--sm"
+        >
+          Resume <span>&nearr;</span>
+        </a>
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-label="Toggle Menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
 
+    <!-- Mobile Navigation Drawer -->
     <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
-      <a href="#work" class="mobile-link">Work</a>
-      <a href="#toolkit" class="mobile-link">Skills</a>
-      <a href="#journey" class="mobile-link">Journey</a>
-      <a href="#certifications" class="mobile-link">Certificates</a>
-      <a href="#contact" class="mobile-link">Contact</a>
+      <a href="#home" class="mobile-link">01. Home</a>
+      <a href="#about" class="mobile-link">02. About Me</a>
+      <a href="#skills" class="mobile-link">03. Skills</a>
+      <a href="#projects" class="mobile-link">04. Projects</a>
+      <a href="#internships" class="mobile-link">05. Internships</a>
+      <a href="#certifications" class="mobile-link">06. Certifications</a>
+      <a href="#achievements" class="mobile-link">07. Achievements</a>
+      <a href="#contact" class="mobile-link">08. Contact</a>
     </div>
   </header>
 
   <main>
     <!-- ====================================================================
-         01. HERO: PORTFOLIO -> SWIRL -> SUCHITH KUMAR V S + STUDIO PORTRAIT
+         1. HOME HERO SECTION
          ==================================================================== -->
-    <section id="hero" class="hero">
-      <canvas id="particle-word-canvas" class="particle-word-canvas" aria-hidden="true"></canvas>
-      <div id="hero-smoke" class="hero__smoke" aria-hidden="true"></div>
-
-      <div class="hero__stage">
-        <div class="hero__portrait-wrap" id="hero-portrait-wrap">
-          <div class="hero__portrait-halo"></div>
-          <div class="hero__portrait-ring" aria-hidden="true"></div>
-          <div class="hero__portrait-frame">
-            <img
-              id="hero-portrait-img"
-              data-portrait-src
-              src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
-              alt="Suchith Kumar V S studio portrait"
-              class="hero__portrait-img"
-            />
-            <div class="hero__portrait-vignette" aria-hidden="true"></div>
-          </div>
-          <script>
-            (function () {
-              var img = document.getElementById('hero-portrait-img');
-              var uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
-              if (img) img.src = uri || 'assets/portrait.jpg';
-            })();
-          </script>
-          <div class="hero__portrait-mist" aria-hidden="true"></div>
-        </div>
-      </div>
-
-      <div class="hero__hud">
-        <div class="hero__identity">
-          <h1 class="hero__fullname">SUCHITH KUMAR V S</h1>
-          <p class="hero__role">Software &amp; Web Developer · B.E. CSE (2025–2029)</p>
-        </div>
-
-        <div class="hero__scroll-meta">
-          <a
-            href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="linkedin-badge"
-          >
-            in/suchith-kumar-v-s-922927381
-          </a>
-          <a
-            href="assets/Suchith_Kumar_Resume.pdf"
-            download="Suchith_Kumar_V_S_Resume.pdf"
-            data-resume-download
-            class="scroll-pill"
-          >
-            Resume &nearr;
-          </a>
-          <a href="#summary" class="scroll-pill">Explore &darr;</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         02. SOLAR ECLIPSE HALO + RESUME SUMMARY + METRICS
-         ==================================================================== -->
-    <section id="summary" class="section section--eclipse">
-      <div class="eclipse-halo" id="eclipse-halo" aria-hidden="true">
-        <div class="eclipse-halo__ring"></div>
-        <div class="eclipse-halo__core"></div>
-      </div>
-
-      <div class="container statement__content reveal">
-        <p class="statement__eyebrow">SRM EASWARI ENGINEERING COLLEGE · CHENNAI</p>
-        <h2 class="statement__headline">
-          B.E. Computer Science student building skills in <em>data structures</em>,
-          <em>web development</em>, databases &amp; <em>networking</em>.
-        </h2>
-
-        <div class="statement__stats">
-          <div class="stat-item">
-            <div class="stat-item__value"><span class="counter" data-target="200">0</span>+</div>
-            <div class="stat-item__label">LEETCODE SOLVED</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-item__value"><span class="counter" data-target="8">0</span></div>
-            <div class="stat-item__label">CERTIFICATES</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-item__value"><span class="counter" data-target="5">0</span>+</div>
-            <div class="stat-item__label">PROJECTS</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         03. 3D SWEEPING MONOLITH PROJECT SHOWCASE
-         ==================================================================== -->
-    <section id="work" class="section section--work">
-      <div class="container work__layout" id="work-layout">
-        <div class="work__info reveal">
-          <div class="work__meta-top">
-            <span class="eyebrow">001 // SELECTED WORK</span>
-            <span class="work__counter" id="work-counter">01 / 05</span>
+    <section id="home" class="hero">
+      <div class="container hero__grid">
+        <div class="hero__content reveal">
+          <div class="intro-chip">
+            <span class="pulse-dot"></span>
+            <span>B.E. CSE · SRM EASWARI ENGINEERING COLLEGE</span>
           </div>
 
-          <h2 class="work__title" id="work-title">
-            Smart Hospital <em>Management</em>
+          <p class="hero__kicker">HELLO, I AM</p>
+          <h1 class="hero__title">
+            SUCHITH KUMAR <span class="text-neon-gradient">V S</span>
+          </h1>
+          <h2 class="hero__subtitle">
+            <span id="typed-role">Software &amp; Web Developer</span><span class="cursor-bar" aria-hidden="true">|</span>
           </h2>
-          <p class="work__desc" id="work-desc">
-            Unified healthcare system managing patient records and doctor availability, online
-            appointment booking, online lab reports, and pharmacy medicine booking.
+
+          <p class="hero__summary">
+            Computer Science and Engineering undergraduate building reliable software, interactive
+            web applications, and problem-solving foundations across data structures, databases, and networking.
           </p>
 
-          <div class="work__tags" id="work-tags">
-            <span>PATIENT RECORDS</span>
-            <span>APPOINTMENTS</span>
-            <span>LAB REPORTS</span>
-            <span>PHARMACY</span>
-          </div>
-
-          <div class="work__controls">
-            <div class="work__nav-btns">
-              <button type="button" id="proj-prev" class="circle-btn" aria-label="Previous project">&larr;</button>
-              <button type="button" id="proj-next" class="circle-btn" aria-label="Next project">&rarr;</button>
-            </div>
-            <button type="button" id="proj-inspect-btn" class="pill-btn pill-btn--light">
-              <span id="proj-inspect-label">Inspect Project</span>
-              <span aria-hidden="true">&nearr;</span>
-            </button>
-          </div>
-
-          <div class="work__dots" id="work-dots" role="tablist" aria-label="Select project"></div>
-        </div>
-
-        <div class="work__stage reveal reveal--delay">
-          <div class="spotlight-beam" aria-hidden="true"></div>
-          <div class="monolith-card" id="monolith-card" role="button" tabindex="0" aria-label="Open project details">
-            <div class="monolith-card__inner" id="monolith-visual"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         04. THE TOOLKIT + 3D ROTATING CONSTELLATION SPHERE
-         ==================================================================== -->
-    <section id="toolkit" class="section section--toolkit">
-      <div class="container toolkit__layout">
-        <div class="toolkit__left reveal">
-          <p class="eyebrow">002 // CAPABILITIES</p>
-          <h2 class="section-display">The <em>Toolkit</em></h2>
-
-          <div class="toolkit__list" id="toolkit-list">
-            <button type="button" class="toolkit__row is-active" data-group="languages">
-              <span class="toolkit__num">01</span>
-              <div class="toolkit__text">
-                <strong>Languages</strong>
-                <small>C · C++ · Java · Python</small>
-              </div>
-              <span class="toolkit__arrow">&rarr;</span>
-            </button>
-
-            <button type="button" class="toolkit__row" data-group="frontend">
-              <span class="toolkit__num">02</span>
-              <div class="toolkit__text">
-                <strong>Frontend</strong>
-                <small>HTML · CSS · JavaScript</small>
-              </div>
-              <span class="toolkit__arrow">&rarr;</span>
-            </button>
-
-            <button type="button" class="toolkit__row" data-group="core">
-              <span class="toolkit__num">03</span>
-              <div class="toolkit__text">
-                <strong>Core Concepts</strong>
-                <small>Data Structures &amp; Algorithms · OOP · Problem Solving</small>
-              </div>
-              <span class="toolkit__arrow">&rarr;</span>
-            </button>
-
-            <button type="button" class="toolkit__row" data-group="data">
-              <span class="toolkit__num">04</span>
-              <div class="toolkit__text">
-                <strong>Data &amp; Systems</strong>
-                <small>MongoDB · AI Data Strategy · MIS</small>
-              </div>
-              <span class="toolkit__arrow">&rarr;</span>
-            </button>
-
-            <button type="button" class="toolkit__row" data-group="security">
-              <span class="toolkit__num">05</span>
-              <div class="toolkit__text">
-                <strong>Security &amp; IoT</strong>
-                <small>Network Defense · Endpoint Security · IoT</small>
-              </div>
-              <span class="toolkit__arrow">&rarr;</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="toolkit__right reveal reveal--delay">
-          <canvas id="constellation-canvas" class="constellation-canvas" aria-label="Interactive 3D skills constellation"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         05. BY THE NUMBERS: RISING 3D ILLUMINATED PILLARS
-         ==================================================================== -->
-    <section id="numbers" class="section section--numbers">
-      <div class="container">
-        <div class="numbers__header reveal">
-          <p class="eyebrow">003 // MILESTONES</p>
-          <h2 class="section-display">By <em>the Numbers</em></h2>
-        </div>
-
-        <div class="pillars-stage" id="pillars-stage">
-          <div class="side-callout side-callout--left">
-            <strong>SRM Easwari</strong>
-            <small>B.E. CSE · 2025–2029</small>
-          </div>
-
-          <div class="pillars-grid">
-            <div class="pillar" style="--h: 195px;">
-              <div class="pillar__num">200+</div>
-              <div class="pillar__bar"><div class="pillar__crown"></div></div>
-              <div class="pillar__label">LeetCode Solved</div>
-            </div>
-
-            <div class="pillar" style="--h: 225px;">
-              <div class="pillar__num">8</div>
-              <div class="pillar__bar"><div class="pillar__crown"></div></div>
-              <div class="pillar__label">Certifications</div>
-            </div>
-
-            <div class="pillar" style="--h: 165px;">
-              <div class="pillar__num">5+</div>
-              <div class="pillar__bar"><div class="pillar__crown"></div></div>
-              <div class="pillar__label">Projects Built</div>
-            </div>
-
-            <div class="pillar" style="--h: 140px;">
-              <div class="pillar__num">2</div>
-              <div class="pillar__bar"><div class="pillar__crown"></div></div>
-              <div class="pillar__label">Internships</div>
-            </div>
-          </div>
-
-          <div class="side-callout side-callout--right">
-            <strong>TCS CodeVita S13</strong>
-            <small>FUSION EDGE ’26</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         06. THE JOURNEY: CONTINUOUS 3D PERSPECTIVE PORTAL TUNNEL
-         ==================================================================== -->
-    <section id="journey" class="section section--journey">
-      <div class="container journey__layout">
-        <div class="journey__left reveal">
-          <p class="eyebrow" id="journey-eyebrow">004 // THE JOURNEY · 01</p>
-
-          <div class="journey__year" id="journey-year">2025</div>
-          <h2 class="journey__title" id="journey-title">B.E., Computer Science &amp; Engineering</h2>
-          <p class="journey__org" id="journey-org">SRM Easwari Engineering College, Chennai · 2025–2029 (Expected)</p>
-          <p class="journey__detail" id="journey-detail">
-            Building skills in programming (C, Java, Python, C++), web technologies (HTML, CSS),
-            data structures, databases, and networking.
-          </p>
-
-          <div class="journey__selector" id="journey-selector">
-            <button type="button" class="year-chip is-active" data-step="0">2025 · B.E. CSE</button>
-            <button type="button" class="year-chip" data-step="1">JUN 2026 · CODEALPHA</button>
-            <button type="button" class="year-chip" data-step="2">SEP 2026 · THIRANEX</button>
-            <button type="button" class="year-chip" data-step="3">SEP 2026 · HACKATHONS</button>
-          </div>
-        </div>
-
-        <div class="journey__tunnel reveal reveal--delay" id="journey-tunnel" aria-hidden="true">
-          <div class="portal-frame portal-frame--a"></div>
-          <div class="portal-frame portal-frame--b"></div>
-          <div class="portal-frame portal-frame--c"></div>
-          <div class="portal-frame portal-frame--d"></div>
-          <div class="portal-core-light"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         07. EIGHT CERTIFICATIONS: 3D ARCHED ORBITAL CAROUSEL
-         ==================================================================== -->
-    <section id="certifications" class="section section--certs">
-      <div class="container">
-        <div class="certs__header reveal">
-          <p class="eyebrow">005 // LINKEDIN &amp; RESUME CREDENTIALS</p>
-          <h2 class="section-display">Eight <em>certifications</em></h2>
-        </div>
-
-        <div class="certs-stage reveal">
-          <div class="certs-orb" aria-hidden="true"></div>
-
-          <div class="certs-carousel" id="certs-carousel" aria-label="Eight certifications carousel"></div>
-
-          <div class="certs-controls">
-            <button type="button" id="cert-prev" class="circle-btn" aria-label="Previous certification">&larr;</button>
-            <a
-              href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/details/certifications/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="pill-btn"
-            >
-              <span>View on LinkedIn (suchith-kumar-v-s-922927381)</span>
-              <span aria-hidden="true">&nearr;</span>
-            </a>
-            <button type="button" id="cert-next" class="circle-btn" aria-label="Next certification">&rarr;</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         08. CONTACT HORIZON + CELESTIAL MOON + LINKEDIN ID
-         ==================================================================== -->
-    <section id="contact" class="section section--contact">
-      <div class="moon-sphere" id="moon-sphere" aria-hidden="true"></div>
-
-      <div class="container contact__content reveal">
-        <p class="eyebrow">006 // CONNECT</p>
-        <h2 class="section-display">SUCHITH KUMAR <em>V S</em></h2>
-        <p class="contact__subtitle">
-          Chennai, Tamil Nadu · Languages: English, Tamil · +91 9566266017 · suchith047kumar@gmail.com<br />
-          LinkedIn ID:
-          <a
-            href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-link"
-          >
-            suchith-kumar-v-s-922927381
-          </a>
-        </p>
-
-        <div class="contact__form-wrap glass-panel">
-          <form id="contact-form" class="contact-form" novalidate>
-            <div class="contact-form__row">
-              <input id="contact-name" type="text" placeholder="Your Name" required />
-              <input id="contact-email" type="email" placeholder="your.email@example.com" required />
-            </div>
-            <textarea
-              id="contact-message"
-              rows="3"
-              placeholder="Write a message to Suchith Kumar V S..."
-              required
-            ></textarea>
-            <div class="contact-form__actions">
-              <button type="submit" class="pill-btn pill-btn--light">Send Message &rarr;</button>
-              <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-        </div>
-
-        <div class="contact__footer-bar">
-          <div class="social-orbit">
-            <a href="mailto:suchith047kumar@gmail.com" class="circle-icon" aria-label="Email Suchith" title="suchith047kumar@gmail.com">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
+          <div class="hero__cta">
+            <a href="#projects" class="btn btn--neon">
+              Explore Projects <span>&rarr;</span>
             </a>
             <a
-              href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="circle-icon"
-              aria-label="LinkedIn profile suchith-kumar-v-s-922927381"
-              title="LinkedIn: suchith-kumar-v-s-922927381"
+              href="assets/Suchith_Kumar_Resume.pdf"
+              download="Suchith_Kumar_V_S_Resume.pdf"
+              data-resume-download
+              class="btn btn--ghost"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-              </svg>
+              Download Resume <span>&nearr;</span>
             </a>
             <a
               href="https://github.com/SuchithKumar2007"
               target="_blank"
               rel="noopener noreferrer"
-              class="circle-icon"
-              aria-label="GitHub"
+              class="icon-pill"
+              aria-label="GitHub Profile"
               title="GitHub: SuchithKumar2007"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z" />
-              </svg>
+              GitHub
             </a>
-            <button type="button" id="copy-phone-btn" class="circle-icon" aria-label="Copy phone number" title="+91 9566266017">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-            </button>
+            <a
+              href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="icon-pill"
+              aria-label="LinkedIn Profile"
+              title="LinkedIn: suchith-kumar-v-s-922927381"
+            >
+              LinkedIn
+            </a>
           </div>
 
+          <!-- Hero KPI Metrics Bar (inspired by video stats header) -->
+          <div class="hero__metrics">
+            <div class="metric-card glass-card">
+              <strong class="metric-card__val"><span class="counter" data-target="200">0</span>+</strong>
+              <span class="metric-card__label">LeetCode Solved</span>
+            </div>
+            <div class="metric-card glass-card">
+              <strong class="metric-card__val"><span class="counter" data-target="8">0</span></strong>
+              <span class="metric-card__label">Certifications</span>
+            </div>
+            <div class="metric-card glass-card">
+              <strong class="metric-card__val"><span class="counter" data-target="5">0</span>+</strong>
+              <span class="metric-card__label">Projects Built</span>
+            </div>
+            <div class="metric-card glass-card">
+              <strong class="metric-card__val"><span class="counter" data-target="2">0</span></strong>
+              <span class="metric-card__label">Internships</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Neon Profile Showcase -->
+        <div class="hero__visual reveal reveal--delay">
+          <div class="portrait-stage" id="portrait-stage">
+            <div class="portrait-aura" aria-hidden="true"></div>
+            <div class="portrait-ring portrait-ring--outer" aria-hidden="true"></div>
+            <div class="portrait-ring portrait-ring--inner" aria-hidden="true"></div>
+
+            <div class="portrait-frame">
+              <img
+                id="hero-portrait-img"
+                data-portrait-src
+                src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
+                alt="Portrait of Suchith Kumar V S"
+                class="portrait-img"
+              />
+              <div class="portrait-scanline" aria-hidden="true"></div>
+            </div>
+
+            <div class="floating-badge floating-badge--top glass-card">
+              <span class="badge-dot"></span>
+              <span>CHENNAI · B.E. CSE (2025–2029)</span>
+            </div>
+            <div class="floating-badge floating-badge--bottom glass-card">
+              <span>in/suchith-kumar-v-s-922927381</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-hint" aria-label="Scroll to About Me">
+        <span>SCROLL TO EXPLORE</span>
+        <span class="scroll-hint__line"></span>
+      </a>
+    </section>
+
+    <!-- ====================================================================
+         2. ABOUT ME & EDUCATION
+         ==================================================================== -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">01 // WHO I AM</span>
+          <h2 class="section-title">ABOUT <span class="text-neon-gradient">ME.</span></h2>
+        </div>
+
+        <div class="about__grid">
+          <div class="about__story glass-card reveal">
+            <p class="about__lead">
+              I am <strong>Suchith Kumar V S</strong>, a Computer Science and Engineering student
+              passionate about programming, software development, and emerging technologies.
+            </p>
+            <p class="about__text">
+              I am actively strengthening my foundations in data structures, web development,
+              databases, and networking through consistent algorithmic coding practice, virtual
+              software internships, and collegiate design challenges.
+            </p>
+
+            <div class="about__facts">
+              <div class="fact-item">
+                <span class="fact-item__label">Location</span>
+                <strong>Chennai, Tamil Nadu</strong>
+              </div>
+              <div class="fact-item">
+                <span class="fact-item__label">Languages Spoken</span>
+                <strong>English, Tamil</strong>
+              </div>
+              <div class="fact-item">
+                <span class="fact-item__label">LinkedIn ID</span>
+                <a
+                  href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  suchith-kumar-v-s-922927381
+                </a>
+              </div>
+              <div class="fact-item">
+                <span class="fact-item__label">GitHub</span>
+                <a
+                  href="https://github.com/SuchithKumar2007"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  github.com/SuchithKumar2007
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="about__edu-stack reveal reveal--delay">
+            <div class="edu-card glass-card">
+              <div class="edu-card__top">
+                <span class="edu-badge">EDUCATION</span>
+                <span class="edu-year">2025 – 2029 (Expected)</span>
+              </div>
+              <h3>B.E., Computer Science and Engineering</h3>
+              <p class="edu-college">SRM Easwari Engineering College, Chennai</p>
+              <p class="edu-focus">
+                Core focus on C, C++, Java, Python, Web Technologies (HTML, CSS, JavaScript),
+                Data Structures &amp; Algorithms, Object-Oriented Programming, Databases, and Networking.
+              </p>
+            </div>
+
+            <div class="about__mini-portrait glass-card">
+              <div class="mini-portrait__thumb">
+                <img
+                  id="about-portrait-img"
+                  data-portrait-src
+                  src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
+                  alt="Suchith Kumar V S"
+                />
+              </div>
+              <div class="mini-portrait__info">
+                <span class="mono-label">DEVELOPER PROFILE</span>
+                <h4>SUCHITH KUMAR V S</h4>
+                <p>Focused on clean engineering, responsive interfaces &amp; DSA mastery.</p>
+                <a
+                  href="assets/Suchith_Kumar_Resume.pdf"
+                  download="Suchith_Kumar_V_S_Resume.pdf"
+                  data-resume-download
+                  class="btn btn--ghost btn--xs"
+                >
+                  Open Resume <span>&nearr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. TECHNICAL SKILLS & ARSENAL
+         ==================================================================== -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">02 // TECHNICAL ARSENAL</span>
+          <h2 class="section-title">TECHNICAL <span class="text-neon-gradient">SKILLS.</span></h2>
+        </div>
+
+        <div class="skills-tabs reveal" id="skills-tabs" role="tablist" aria-label="Skill categories">
+          <button type="button" class="filter-btn is-active" data-skill-cat="all">All Skills</button>
+          <button type="button" class="filter-btn" data-skill-cat="languages">Languages</button>
+          <button type="button" class="filter-btn" data-skill-cat="web">Web &amp; Databases</button>
+          <button type="button" class="filter-btn" data-skill-cat="core">Core &amp; Security</button>
+        </div>
+
+        <div class="skills-grid reveal" id="skills-grid">
+          <!-- Languages -->
+          <article class="skill-card glass-card" data-cat="languages">
+            <div class="skill-card__head">
+              <span class="skill-chip">C</span>
+              <span class="skill-tag">SYSTEMS</span>
+            </div>
+            <h3>C Programming</h3>
+            <p>Procedural problem solving, pointers, memory fundamentals &amp; core algorithms.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="languages">
+            <div class="skill-card__head">
+              <span class="skill-chip">C++</span>
+              <span class="skill-tag">DSA</span>
+            </div>
+            <h3>C++</h3>
+            <p>STL, object-oriented programming, and competitive problem solving on LeetCode.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="languages">
+            <div class="skill-card__head">
+              <span class="skill-chip">JV</span>
+              <span class="skill-tag">OOP</span>
+            </div>
+            <h3>Java</h3>
+            <p>Object-oriented design, data structures, and backend algorithmic foundations.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="languages">
+            <div class="skill-card__head">
+              <span class="skill-chip">PY</span>
+              <span class="skill-tag">VERSATILE</span>
+            </div>
+            <h3>Python</h3>
+            <p>Clean scripting, rapid algorithmic prototyping, and certified Python development.</p>
+          </article>
+
+          <!-- Web & Databases -->
+          <article class="skill-card glass-card" data-cat="web">
+            <div class="skill-card__head">
+              <span class="skill-chip">H5</span>
+              <span class="skill-tag">FRONTEND</span>
+            </div>
+            <h3>HTML5</h3>
+            <p>Semantic document structure, accessible UI layouts, and media interfaces.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="web">
+            <div class="skill-card__head">
+              <span class="skill-chip">C3</span>
+              <span class="skill-tag">STYLING</span>
+            </div>
+            <h3>CSS3</h3>
+            <p>Responsive Grid/Flexbox architectures, keyframe animations &amp; neon glass UI.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="web">
+            <div class="skill-card__head">
+              <span class="skill-chip">JS</span>
+              <span class="skill-tag">INTERACTIVE</span>
+            </div>
+            <h3>JavaScript</h3>
+            <p>DOM orchestration, interactive web apps, canvas effects, and browser APIs.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="web">
+            <div class="skill-card__head">
+              <span class="skill-chip">DB</span>
+              <span class="skill-tag">DATABASE</span>
+            </div>
+            <h3>MongoDB</h3>
+            <p>Document-oriented modeling, CRUD fundamentals, and AI Data Strategy.</p>
+          </article>
+
+          <!-- Core & Security -->
+          <article class="skill-card glass-card" data-cat="core">
+            <div class="skill-card__head">
+              <span class="skill-chip">DSA</span>
+              <span class="skill-tag">200+ LEETCODE</span>
+            </div>
+            <h3>DSA &amp; OOP</h3>
+            <p>Arrays, trees, graphs, dynamic programming &amp; object-oriented software patterns.</p>
+          </article>
+
+          <article class="skill-card glass-card" data-cat="core">
+            <div class="skill-card__head">
+              <span class="skill-chip">SEC</span>
+              <span class="skill-tag">CISCO · NPTEL</span>
+            </div>
+            <h3>Networking &amp; IoT</h3>
+            <p>Network Defense, Endpoint Security, IoT fundamentals, and Management Information Systems.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. PROJECTS SHOWCASE (WITH INTERACTIVE LIVE DEMOS & GITHUB LINKS)
+         ==================================================================== -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">03 // FEATURED BUILDS</span>
+          <h2 class="section-title">SELECTED <span class="text-neon-gradient">PROJECTS.</span></h2>
+        </div>
+
+        <div class="projects-filter reveal" id="projects-filter">
+          <button type="button" class="filter-btn is-active" data-proj-cat="all">All (5)</button>
+          <button type="button" class="filter-btn" data-proj-cat="systems">Systems</button>
+          <button type="button" class="filter-btn" data-proj-cat="web">Web &amp; Interactive</button>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. INTERNSHIPS TIMELINE
+         ==================================================================== -->
+    <section id="internships" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">04 // INDUSTRY EXPERIENCE</span>
+          <h2 class="section-title">VIRTUAL <span class="text-neon-gradient">INTERNSHIPS.</span></h2>
+        </div>
+
+        <div class="internships-grid">
+          <article class="intern-card glass-card reveal">
+            <div class="intern-card__index">01</div>
+            <div class="intern-card__meta">
+              <span class="intern-company">CodeAlpha (Virtual)</span>
+              <span class="intern-date">20 Jun 2026 – 20 Jul 2026</span>
+            </div>
+            <h3>Frontend Developer Intern</h3>
+            <ul class="intern-list">
+              <li>Built a calculator, a portfolio website, and an image gallery as official internship tasks.</li>
+              <li>Worked hands-on with frontend development using HTML, CSS, and interactive JavaScript logic.</li>
+            </ul>
+            <div class="intern-tags">
+              <span>HTML5</span>
+              <span>CSS3</span>
+              <span>JAVASCRIPT</span>
+            </div>
+          </article>
+
+          <article class="intern-card glass-card reveal reveal--delay">
+            <div class="intern-card__index">02</div>
+            <div class="intern-card__meta">
+              <span class="intern-company">Thiranex (Virtual)</span>
+              <span class="intern-date">5 Sep 2026 – 4 Oct 2026</span>
+            </div>
+            <h3>Web Development Intern</h3>
+            <ul class="intern-list">
+              <li>Designed and built a complete personal portfolio website based on the given specifications.</li>
+              <li>Delivered clean, structured UI architecture optimized for responsive web viewing.</li>
+            </ul>
+            <div class="intern-tags">
+              <span>HTML</span>
+              <span>CSS</span>
+              <span>WEB DESIGN</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. CERTIFICATIONS & TRAINING (ALL 8 CREDENTIALS)
+         ==================================================================== -->
+    <section id="certifications" class="section">
+      <div class="container">
+        <div class="section-head section-head--row reveal">
+          <div>
+            <span class="section-eyebrow">05 // VERIFIED CREDENTIALS</span>
+            <h2 class="section-title">CERTIFICATIONS <span class="text-neon-gradient">&amp; TRAINING.</span></h2>
+          </div>
           <a
-            href="assets/Suchith_Kumar_Resume.pdf"
-            download="Suchith_Kumar_V_S_Resume.pdf"
-            data-resume-download
-            class="pill-btn"
+            href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/details/certifications/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--ghost btn--sm"
           >
-            <span>Resume</span>
-            <span aria-hidden="true">&nearr;</span>
+            View on LinkedIn <span>&nearr;</span>
           </a>
+        </div>
+
+        <div class="certs-grid" id="certs-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         7. ACHIEVEMENTS, COMPETITIONS & HACKATHONS
+         ==================================================================== -->
+    <section id="achievements" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">06 // MILESTONES &amp; EVENTS</span>
+          <h2 class="section-title">KEY <span class="text-neon-gradient">ACHIEVEMENTS.</span></h2>
+        </div>
+
+        <div class="achievements-grid">
+          <article class="ach-card glass-card reveal">
+            <span class="ach-num">200+</span>
+            <span class="ach-type">ALGORITHMIC CODING</span>
+            <h3>LeetCode Problem Solving</h3>
+            <p>Consistently solved 200+ coding problems on LeetCode across core data structures and algorithms.</p>
+          </article>
+
+          <article class="ach-card glass-card reveal">
+            <span class="ach-num">S13</span>
+            <span class="ach-type">COMPETITIVE CONTEST</span>
+            <h3>TCS CodeVita Season 13</h3>
+            <p>Participated in TCS CodeVita Season 13 global programming competition.</p>
+          </article>
+
+          <article class="ach-card glass-card reveal">
+            <span class="ach-num">7 HR</span>
+            <span class="ach-type">DESIGN CHALLENGE · 25 SEP 2026</span>
+            <h3>Fusion Edge’26</h3>
+            <p>
+              Participated in the 7-hour Fusion Edge’26 Design Challenge organized by Next-Gen Design Club
+              and Dept. of Mechanical Engineering, SRM Easwari Engineering College.
+            </p>
+          </article>
+
+          <article class="ach-card glass-card reveal">
+            <span class="ach-num">DTB</span>
+            <span class="ach-type">INNOVATION BOOTCAMP</span>
+            <h3>Design Thinking Bootcamp</h3>
+            <p>Participant at the Design Thinking Bootcamp organized by Startup Peravai, Easwari Engineering College.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         8. CONTACT SECTION
+         ==================================================================== -->
+    <section id="contact" class="section section--contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">07 // GET IN TOUCH</span>
+          <h2 class="section-title">LET’S <span class="text-neon-gradient">CONNECT.</span></h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info glass-card reveal">
+            <h3>SUCHITH KUMAR V S</h3>
+            <p class="contact-info__desc">
+              Open to software engineering internships, coding collaborations, and web development opportunities.
+            </p>
+
+            <div class="contact-links">
+              <a href="mailto:suchith047kumar@gmail.com" class="contact-row">
+                <span class="contact-row__key">EMAIL</span>
+                <span class="contact-row__val">suchith047kumar@gmail.com</span>
+              </a>
+              <button type="button" id="copy-phone-btn" class="contact-row">
+                <span class="contact-row__key">PHONE (CLICK TO COPY)</span>
+                <span class="contact-row__val">+91 9566266017</span>
+              </button>
+              <a
+                href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-row"
+              >
+                <span class="contact-row__key">LINKEDIN</span>
+                <span class="contact-row__val">in/suchith-kumar-v-s-922927381 &nearr;</span>
+              </a>
+              <a
+                href="https://github.com/SuchithKumar2007"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-row"
+              >
+                <span class="contact-row__key">GITHUB</span>
+                <span class="contact-row__val">github.com/SuchithKumar2007 &nearr;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-form-card glass-card reveal reveal--delay">
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-row">
+                <label class="form-field">
+                  <span>YOUR NAME</span>
+                  <input id="contact-name" type="text" placeholder="Enter your name" required />
+                </label>
+                <label class="form-field">
+                  <span>YOUR EMAIL</span>
+                  <input id="contact-email" type="email" placeholder="you@example.com" required />
+                </label>
+              </div>
+              <label class="form-field">
+                <span>MESSAGE</span>
+                <textarea id="contact-message" rows="4" placeholder="Write a message for Suchith..." required></textarea>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--neon">
+                  Send Message <span>&rarr;</span>
+                </button>
+                <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- INTERACTIVE PROJECT MODAL (WITH LIVE DEMOS) -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>&copy; 2026 SUCHITH KUMAR V S · SRM Easwari Engineering College, Chennai</span>
+      <a
+        href="assets/Suchith_Kumar_Resume.pdf"
+        download="Suchith_Kumar_V_S_Resume.pdf"
+        data-resume-download
+        class="text-link"
+      >
+        Resume &nearr;
+      </a>
+    </div>
+  </footer>
+
+  <!-- Interactive Project Detail & Live Demo Modal -->
   <div id="project-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal__backdrop" data-close-modal></div>
-    <div class="modal__dialog glass-panel">
+    <div class="modal__dialog glass-card">
       <button class="modal__close" type="button" data-close-modal aria-label="Close modal">&times;</button>
       <div id="modal-content"></div>
     </div>
   </div>
 
+  <!-- Synchronously apply embedded portrait data URI if present, else local fallback -->
+  <script>
+    (function () {
+      var uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
+      document.querySelectorAll('[data-portrait-src]').forEach(function (img) {
+        img.src = uri || 'assets/portrait.jpg';
+      });
+    })();
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
