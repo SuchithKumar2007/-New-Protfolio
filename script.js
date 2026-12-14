@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUCHITH KUMAR V S — PORTFOLIO INTERACTIONS & ANIMATIONS
+   SUCHITH KUMAR V S — DEVELOPER UNIVERSE INTERACTIVE ENGINE
    ========================================================================== */
 
 (() => {
@@ -8,7 +8,7 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------------
-     0. UNIFIED PORTRAIT & RESUME HYDRATION (WORKS BOTH LOCALLY & ON VERCEL)
+     0. PORTRAIT & RESUME HYDRATION
      ------------------------------------------------------------------------ */
   function hydrateMediaBundle() {
     const media = window.__PORTFOLIO_MEDIA__;
@@ -33,226 +33,257 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. FLOATING EMERALD GREEN & CRIMSON RED PARTICLE CANVAS
+     1. DEEP-SPACE TWINKLING STARFIELD CANVAS
      ------------------------------------------------------------------------ */
-  function initEmberCanvas() {
-    const canvas = document.getElementById('ember-canvas');
+  function initUniverseStarfield() {
+    const canvas = document.getElementById('universe-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = 0;
-    let height = 0;
-    let particles = [];
-    const particleCount = prefersReducedMotion ? 18 : 68;
+    let w = 0;
+    let h = 0;
+    let stars = [];
+    const count = prefersReducedMotion ? 55 : 160;
 
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-
-    function createParticle(randomY = false) {
-      const palettePick = Math.random();
-      let color = '255, 32, 48'; // Crimson Red
-      if (palettePick > 0.5) {
-        color = '0, 230, 118'; // Emerald Green
-      } else if (palettePick > 0.35) {
-        color = '255, 92, 48'; // Ember Accent
-      }
-
-      return {
-        x: Math.random() * width,
-        y: randomY ? Math.random() * height : height + Math.random() * 60,
-        radius: Math.random() * 2.4 + 0.8,
-        speedY: Math.random() * 0.65 + 0.25,
-        swayAmp: Math.random() * 0.55 + 0.15,
-        swayFreq: Math.random() * 0.018 + 0.006,
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.85,
+        r: Math.random() * 1.45 + 0.35,
+        baseAlpha: Math.random() * 0.65 + 0.2,
+        speed: Math.random() * 0.018 + 0.005,
         phase: Math.random() * Math.PI * 2,
-        alpha: Math.random() * 0.58 + 0.25,
-        color,
-      };
+        warm: Math.random() > 0.65,
+      }));
     }
 
-    function initParticles() {
-      particles = Array.from({ length: particleCount }, () => createParticle(true));
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.y -= p.speedY;
-        p.phase += p.swayFreq;
-        p.x += Math.sin(p.phase) * p.swayAmp;
-
-        if (p.y < -20) {
-          particles[i] = createParticle(false);
-          continue;
-        }
-
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 4.2);
-        grad.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
-        grad.addColorStop(0.45, `rgba(${p.color}, ${p.alpha * 0.35})`);
-        grad.addColorStop(1, `rgba(${p.color}, 0)`);
-
-        ctx.fillStyle = grad;
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.phase += s.speed;
+        const alpha = s.baseAlpha * (0.55 + 0.45 * Math.sin(s.phase));
+        ctx.fillStyle = s.warm
+          ? `rgba(232, 222, 203, ${alpha})`
+          : `rgba(255, 255, 255, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 4.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = `rgba(235, 255, 245, ${p.alpha * 0.82})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 0.52, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      if (!prefersReducedMotion) {
-        requestAnimationFrame(draw);
-      }
+      if (!prefersReducedMotion) requestAnimationFrame(render);
     }
 
     resize();
-    initParticles();
-    draw();
-    window.addEventListener('resize', () => {
-      resize();
-      initParticles();
-    });
+    render();
+    window.addEventListener('resize', resize);
   }
 
   /* ------------------------------------------------------------------------
-     2. INTRO PRELOADER CURTAIN
+     2. HERO PARTICLE MORPH TEXT ("PORTFOLIO" -> SWIRL -> "SUCHITH")
      ------------------------------------------------------------------------ */
-  function initPreloader() {
-    const preloader = document.getElementById('preloader');
-    const percentEl = document.getElementById('preloader-percent');
-    const barEl = document.getElementById('preloader-bar');
-    const skipBtn = document.getElementById('skip-preloader');
+  function initParticleMorphWord() {
+    const canvas = document.getElementById('particle-word-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    if (!preloader) return;
+    let w = 0;
+    let h = 0;
+    let particles = [];
+    let phase = 'portfolio'; // 'portfolio' -> 'scatter' -> 'suchith'
+    let pointer = { x: -9999, y: -9999 };
 
-    if (prefersReducedMotion) {
-      preloader.classList.add('is-done');
-      return;
-    }
+    function sampleWordPoints(word) {
+      const off = document.createElement('canvas');
+      const ow = Math.max(320, Math.min(w, 1200));
+      const oh = Math.max(180, Math.round(h * 0.48));
+      off.width = ow;
+      off.height = oh;
+      const octx = off.getContext('2d');
+      if (!octx) return [];
 
-    document.body.classList.add('is-locked');
-    let progress = 0;
-    let finished = false;
+      const fontSize = Math.min(ow * 0.165, 165);
+      octx.clearRect(0, 0, ow, oh);
+      octx.fillStyle = '#ffffff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.font = `700 ${fontSize}px "Space Grotesk", "Inter", sans-serif`;
+      octx.fillText(word, ow / 2, oh / 2);
 
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      if (percentEl) percentEl.textContent = '100';
-      if (barEl) barEl.style.width = '100%';
-      setTimeout(() => {
-        preloader.classList.add('is-done');
-        document.body.classList.remove('is-locked');
-      }, 220);
-    };
+      const data = octx.getImageData(0, 0, ow, oh).data;
+      const pts = [];
+      const gap = w < 640 ? 5 : 6;
+      const offsetX = (w - ow) / 2;
+      const offsetY = h * 0.16;
 
-    const interval = setInterval(() => {
-      progress += Math.floor(Math.random() * 14) + 8;
-      if (progress >= 100) {
-        progress = 100;
-        clearInterval(interval);
-        finish();
+      for (let y = 0; y < oh; y += gap) {
+        for (let x = 0; x < ow; x += gap) {
+          if (data[(y * ow + x) * 4 + 3] > 140) {
+            pts.push({ x: x + offsetX, y: y + offsetY });
+          }
+        }
       }
-      const padded = String(progress).padStart(2, '0');
-      if (percentEl) percentEl.textContent = padded;
-      if (barEl) barEl.style.width = `${progress}%`;
-    }, 85);
-
-    if (skipBtn) {
-      skipBtn.addEventListener('click', () => {
-        clearInterval(interval);
-        finish();
-      });
+      return pts;
     }
-  }
 
-  /* ------------------------------------------------------------------------
-     2B. HERO NAME TYPOGRAPHY STYLE SWITCHER
-     ------------------------------------------------------------------------ */
-  function initFontSwitcher() {
-    const titleEl = document.getElementById('hero-title');
-    const chips = document.querySelectorAll('.font-chip');
-    if (!titleEl || !chips.length) return;
+    function assignTargets(word) {
+      const targets = sampleWordPoints(word);
+      if (!targets.length) return;
 
-    const styles = ['cyber', 'royal', 'kinetic', 'terminal'];
+      const count = Math.min(900, Math.max(targets.length, 420));
+      if (!particles.length) {
+        particles = Array.from({ length: count }, (_, i) => {
+          const t = targets[i % targets.length];
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h * 0.7,
+            tx: t.x,
+            ty: t.y,
+            vx: 0,
+            vy: 0,
+            size: Math.random() * 1.8 + 0.9,
+            alpha: Math.random() * 0.55 + 0.35,
+          };
+        });
+      } else {
+        while (particles.length < count) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.6,
+            tx: w / 2,
+            ty: h * 0.35,
+            vx: 0,
+            vy: 0,
+            size: Math.random() * 1.8 + 0.9,
+            alpha: Math.random() * 0.55 + 0.35,
+          });
+        }
+        for (let i = 0; i < particles.length; i++) {
+          const t = targets[i % targets.length];
+          particles[i].tx = t.x;
+          particles[i].ty = t.y;
+        }
+      }
+    }
 
-    chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const chosen = chip.dataset.fontStyle;
-        if (!chosen) return;
-        chips.forEach((c) => c.classList.remove('is-active'));
-        chip.classList.add('is-active');
-        styles.forEach((s) => titleEl.classList.remove(`font-style--${s}`));
-        titleEl.classList.add(`font-style--${chosen}`);
-      });
+    function scatterParticles() {
+      for (let i = 0; i < particles.length; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 120 + Math.random() * 260;
+        particles[i].tx = particles[i].x + Math.cos(angle) * dist;
+        particles[i].ty = particles[i].y + Math.sin(angle) * (dist * 0.55);
+      }
+    }
+
+    function resize() {
+      w = canvas.width = canvas.offsetWidth || window.innerWidth;
+      h = canvas.height = canvas.offsetHeight || window.innerHeight;
+      assignTargets(phase === 'portfolio' ? 'PORTFOLIO' : 'SUCHITH');
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = p.tx - p.x;
+        const dy = p.ty - p.y;
+        p.vx = (p.vx + dx * 0.045) * 0.82;
+        p.vy = (p.vy + dy * 0.045) * 0.82;
+
+        const mx = p.x - pointer.x;
+        const my = p.y - pointer.y;
+        const distSq = mx * mx + my * my;
+        if (distSq < 8500 && distSq > 1) {
+          const force = (8500 - distSq) / 8500;
+          p.vx += (mx / Math.sqrt(distSq)) * force * 3.2;
+          p.vy += (my / Math.sqrt(distSq)) * force * 3.2;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        ctx.fillStyle = `rgba(236, 228, 212, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!prefersReducedMotion) requestAnimationFrame(animate);
+    }
+
+    resize();
+    animate();
+
+    if (!prefersReducedMotion) {
+      setTimeout(() => {
+        phase = 'scatter';
+        scatterParticles();
+      }, 1050);
+
+      setTimeout(() => {
+        phase = 'suchith';
+        assignTargets('SUCHITH');
+      }, 1550);
+    } else {
+      phase = 'suchith';
+      assignTargets('SUCHITH');
+      animate();
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
     });
   }
 
   /* ------------------------------------------------------------------------
-     3. NAVBAR SCROLL STATE, ACTIVE LINKS & MOBILE MENU
+     3. NAVIGATION & SCROLL REVEAL & COUNTERS
      ------------------------------------------------------------------------ */
-  function initNavigation() {
+  function initNavAndScroll() {
     const navbar = document.getElementById('navbar');
     const menuToggle = document.getElementById('menu-toggle');
     const mobileDrawer = document.getElementById('mobile-drawer');
-    const navLinks = document.querySelectorAll('.nav-link');
+    const links = document.querySelectorAll('.topbar__link');
     const sections = document.querySelectorAll('main section[id]');
 
     window.addEventListener('scroll', () => {
-      if (navbar) {
-        navbar.classList.toggle('is-scrolled', window.scrollY > 30);
-      }
+      if (navbar) navbar.classList.toggle('is-scrolled', window.scrollY > 36);
     });
 
     if (menuToggle && mobileDrawer) {
       menuToggle.addEventListener('click', () => {
-        const isOpen = mobileDrawer.classList.toggle('is-open');
-        menuToggle.classList.toggle('is-open', isOpen);
-        menuToggle.setAttribute('aria-expanded', String(isOpen));
-        mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+        const open = mobileDrawer.classList.toggle('is-open');
+        menuToggle.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
       });
-
-      mobileDrawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
+      mobileDrawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
           mobileDrawer.classList.remove('is-open');
           menuToggle.classList.remove('is-open');
-          menuToggle.setAttribute('aria-expanded', 'false');
-          mobileDrawer.setAttribute('aria-hidden', 'true');
         });
       });
     }
 
-    const sectionObserver = new IntersectionObserver(
+    const secObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const id = entry.target.getAttribute('id');
-          navLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
-          });
+          links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
         });
       },
       { rootMargin: '-45% 0px -45% 0px' }
     );
+    sections.forEach((s) => secObs.observe(s));
 
-    sections.forEach((sec) => sectionObserver.observe(sec));
-  }
-
-  /* ------------------------------------------------------------------------
-     4. SCROLL REVEAL, COUNTERS & SKILL BAR ANIMATIONS
-     ------------------------------------------------------------------------ */
-  function initScrollAnimations() {
-    const reveals = document.querySelectorAll('.reveal');
-    const counters = document.querySelectorAll('.counter');
-    const skillFills = document.querySelectorAll('.skill-bar__fill');
-
-    const revealObserver = new IntersectionObserver(
+    const revObs = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
@@ -262,151 +293,120 @@
       },
       { threshold: 0.14 }
     );
-    reveals.forEach((el) => revealObserver.observe(el));
+    document.querySelectorAll('.reveal').forEach((el) => revObs.observe(el));
 
-    const counterObserver = new IntersectionObserver(
+    const cntObs = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = entry.target;
           const target = Number(el.dataset.target || 0);
-          const duration = 1100;
           const start = performance.now();
-
           function step(now) {
-            const elapsed = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - elapsed, 3);
-            el.textContent = String(Math.round(target * eased));
-            if (elapsed < 1) {
-              requestAnimationFrame(step);
-            } else {
-              el.textContent = String(target);
-            }
+            const t = Math.min((now - start) / 1100, 1);
+            el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) requestAnimationFrame(step);
           }
-
           requestAnimationFrame(step);
           obs.unobserve(el);
         });
       },
-      { threshold: 0.5 }
+      { threshold: 0.45 }
     );
-    counters.forEach((el) => counterObserver.observe(el));
-
-    const skillObserver = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const fill = entry.target;
-          fill.style.width = `${fill.dataset.width || 0}%`;
-          obs.unobserve(fill);
-        });
-      },
-      { threshold: 0.35 }
-    );
-    skillFills.forEach((el) => skillObserver.observe(el));
+    document.querySelectorAll('.counter').forEach((el) => cntObs.observe(el));
   }
 
   /* ------------------------------------------------------------------------
-     5. PARALLAX PORTRAIT & 3D CARD TILT
+     4. 3D MONOLITH PROJECT STAGE & INTERACTIVE DEMOS
      ------------------------------------------------------------------------ */
-  function initTiltEffects() {
-    if (prefersReducedMotion) return;
-
-    const portraitFrame = document.getElementById('hero-portrait-frame');
-    if (portraitFrame) {
-      window.addEventListener('mousemove', (e) => {
-        const xRatio = (e.clientX / window.innerWidth - 0.5) * 10;
-        const yRatio = (e.clientY / window.innerHeight - 0.5) * -10;
-        portraitFrame.style.transform = `perspective(900px) rotateY(${xRatio * 0.55}deg) rotateX(${yRatio * 0.55}deg)`;
-      });
-    }
-
-    document.querySelectorAll('.project-card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(1000px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
-      });
-
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     6. PROJECT FILTERING & INTERACTIVE PREVIEW MODAL
-     ------------------------------------------------------------------------ */
-  const PROJECT_DATA = {
-    hospital: {
-      eyebrow: 'FEATURED SYSTEM ARCHITECTURE',
-      title: 'Smart Hospital Management System',
-      desc: 'An integrated healthcare management solution unifying patient records, doctor schedules, appointment booking, diagnostics, and pharmacy workflows.',
+  const PROJECTS = [
+    {
+      key: 'hospital',
+      eyebrow: 'SYSTEM ARCHITECTURE',
+      titleHtml: 'Smart Hospital <em>Management</em>',
+      titlePlain: 'Smart Hospital Management System',
+      desc: 'Unified healthcare system managing patient records and real-time doctor availability, online appointment booking, access to online lab reports, and pharmacy medicine booking.',
+      tags: ['PATIENT RECORDS', 'APPOINTMENTS', 'LAB REPORTS', 'PHARMACY'],
+      orbitVal: 'HMS',
+      orbitSub: 'UNIFIED CORE',
+      cells: ['PT', 'DR', 'RX', 'LAB', 'APT', 'DB', 'UI', 'API'],
       highlights: [
-        'Manages patient records and real-time doctor availability in a single centralized system.',
-        'Supports online appointment booking and direct patient access to online lab reports.',
+        'Manages patient records and doctor availability in one centralized system.',
+        'Supports online appointment booking and direct access to online lab reports.',
         'Includes online pharmacy medicine booking for end-to-end care coordination.',
       ],
       demoType: null,
     },
-    calculator: {
-      eyebrow: 'CODEALPHA INTERNSHIP · LIVE INTERACTIVE DEMO',
-      title: 'Calculator (JavaScript)',
-      desc: 'A responsive JavaScript calculator built during the CodeAlpha frontend internship, featuring clean expression evaluation and tactile dark controls.',
+    {
+      key: 'calculator',
+      eyebrow: 'CODEALPHA INTERNSHIP',
+      titleHtml: 'Calculator <em>(JavaScript)</em>',
+      titlePlain: 'Calculator (JavaScript)',
+      desc: 'Interactive JavaScript calculator built during the CodeAlpha virtual internship with responsive grid keys, clean operator logic, and instant evaluation.',
+      tags: ['JAVASCRIPT', 'HTML5', 'CSS3', 'LIVE DEMO'],
+      orbitVal: 'JS',
+      orbitSub: '12 × 8 = 96',
+      cells: ['7', '8', '9', '÷', '4', '5', '6', '×'],
       highlights: [
         'Built as an official CodeAlpha Virtual Internship deliverable using HTML, CSS, and JavaScript.',
-        'Supports chained arithmetic operations, decimal precision, clear/backspace, and instant evaluation.',
+        'Try the live working calculator inside this modal.',
       ],
       demoType: 'calculator',
     },
-    music: {
-      eyebrow: 'MEDIA INTERFACE · LIVE INTERACTIVE DEMO',
-      title: 'Music Player (HTML)',
-      desc: 'An HTML-based music player interface featuring custom track switching, timeline scrubbing, and a dark audio console.',
+    {
+      key: 'music',
+      eyebrow: 'MEDIA INTERFACE',
+      titleHtml: 'Music Player <em>(HTML)</em>',
+      titlePlain: 'Music Player (HTML)',
+      desc: 'HTML-based music player featuring track switching, timeline scrubbing, and calm dark-mode audio interface controls.',
+      tags: ['HTML5', 'CSS3', 'WEB AUDIO', 'LIVE DEMO'],
+      orbitVal: '▶',
+      orbitSub: 'AUDIO ENGINE',
+      cells: ['◄◄', '▶', '❚❚', '►►', '01', '02', '03', 'EQ'],
       highlights: [
-        'Built with semantic HTML5 and styled CSS controls for seamless playback ergonomics.',
-        'Try the live Web Audio synthesizer preview below to test track switching and playback.',
+        'Built with semantic HTML and custom dark interface controls.',
+        'Test the live interactive Web Audio preview right below.',
       ],
       demoType: 'music',
     },
-    gallery: {
-      eyebrow: 'CODEALPHA INTERNSHIP · LIVE INTERACTIVE DEMO',
-      title: 'Image Gallery (HTML)',
-      desc: 'A responsive HTML & CSS visual gallery crafted during the CodeAlpha internship with clean grid alignment and interactive preview.',
+    {
+      key: 'gallery',
+      eyebrow: 'CODEALPHA INTERNSHIP',
+      titleHtml: 'Image Gallery <em>(HTML)</em>',
+      titlePlain: 'Image Gallery (HTML)',
+      desc: 'Responsive HTML & CSS image gallery created during the CodeAlpha internship with structured grid layout and lightbox inspection.',
+      tags: ['HTML5', 'CSS GRID', 'LIGHTBOX', 'LIVE DEMO'],
+      orbitVal: '6×',
+      orbitSub: 'GRID VIEW',
+      cells: ['01', '02', '03', '04', '05', '06', 'HD', 'UI'],
       highlights: [
-        'Delivered as part of the CodeAlpha Frontend Developer internship curriculum.',
-        'Click any visual tile below to inspect its preview card.',
+        'Delivered as a CodeAlpha Frontend Developer internship task.',
+        'Click any tile below to inspect its preview caption.',
       ],
       demoType: 'gallery',
     },
-    portfolio: {
-      eyebrow: 'CODEALPHA & THIRANEX · WEB DESIGN',
-      title: 'Personal Portfolio (HTML)',
-      desc: 'Designed and built personal portfolio websites across both the CodeAlpha and Thiranex virtual internships, culminating in this Black, Green & Red cyber edition.',
+    {
+      key: 'dsa',
+      eyebrow: 'PORTFOLIO & ALGORITHMS',
+      titleHtml: 'CodeVita &amp; <em>200+ LeetCode</em>',
+      titlePlain: 'DSA Vault & Portfolio Builds',
+      desc: '200+ LeetCode problems solved and TCS CodeVita Season 13 participation alongside personal portfolio builds for CodeAlpha and Thiranex internships.',
+      tags: ['C / C++', 'JAVA', 'PYTHON', 'DSA'],
+      orbitVal: '200+',
+      orbitSub: 'LEETCODE & S13',
+      cells: ['C', 'C++', 'JV', 'PY', 'DP', 'BFS', 'DFS', 'S13'],
       highlights: [
-        'CodeAlpha (Jun–Jul 2026): Built portfolio website alongside calculator and image gallery tasks.',
-        'Thiranex (Sep–Oct 2026): Designed and engineered a portfolio site to strict specifications.',
-      ],
-      demoType: null,
-    },
-    dsa: {
-      eyebrow: 'COMPETITIVE CODING · PROBLEM SOLVING',
-      title: 'DSA & CodeVita Problem Vault',
-      desc: 'Consistent algorithmic problem solving across data structures, recursion, dynamic programming, graphs, and competitive contests.',
-      highlights: [
-        'Solved 200+ coding problems on LeetCode using C++, Java, and Python.',
+        'Solved 200+ problems on LeetCode across C, C++, Java, and Python.',
         'Participated in TCS CodeVita Season 13.',
-        'Certified in Data Structures & Algorithms (Simplilearn) and Python.',
+        'Built specification-driven portfolio sites for CodeAlpha and Thiranex.',
       ],
       demoType: null,
     },
-  };
+  ];
 
   function evaluateMathExpression(expr) {
     const tokens = expr.match(/(\d+\.?\d*|\.\d+|[+\-*/()])/g);
     if (!tokens) throw new Error('Invalid');
-
     let pos = 0;
 
     function parseExpr() {
@@ -446,9 +446,9 @@
       return num;
     }
 
-    const result = parseExpr();
-    if (!Number.isFinite(result)) throw new Error('Overflow');
-    return Math.round(result * 1e8) / 1e8;
+    const res = parseExpr();
+    if (!Number.isFinite(res)) throw new Error('Overflow');
+    return Math.round(res * 1e8) / 1e8;
   }
 
   function mountCalculatorDemo(container) {
@@ -461,84 +461,69 @@
           <button type="button" class="demo-calc__btn is-op" data-key="DEL">DEL</button>
           <button type="button" class="demo-calc__btn is-op" data-key="/">/</button>
           <button type="button" class="demo-calc__btn is-op" data-key="*">*</button>
-
           <button type="button" class="demo-calc__btn" data-key="7">7</button>
           <button type="button" class="demo-calc__btn" data-key="8">8</button>
           <button type="button" class="demo-calc__btn" data-key="9">9</button>
           <button type="button" class="demo-calc__btn is-op" data-key="-">-</button>
-
           <button type="button" class="demo-calc__btn" data-key="4">4</button>
           <button type="button" class="demo-calc__btn" data-key="5">5</button>
           <button type="button" class="demo-calc__btn" data-key="6">6</button>
           <button type="button" class="demo-calc__btn is-op" data-key="+">+</button>
-
           <button type="button" class="demo-calc__btn" data-key="1">1</button>
           <button type="button" class="demo-calc__btn" data-key="2">2</button>
           <button type="button" class="demo-calc__btn" data-key="3">3</button>
           <button type="button" class="demo-calc__btn is-eq" data-key="=">=</button>
-
           <button type="button" class="demo-calc__btn" data-key="0" style="grid-column: span 2;">0</button>
           <button type="button" class="demo-calc__btn" data-key=".">.</button>
           <button type="button" class="demo-calc__btn is-op" data-key="00">00</button>
         </div>
       </div>
     `;
-
     const display = container.querySelector('#calc-display');
-    let current = '';
-
+    let cur = '';
     container.querySelectorAll('.demo-calc__btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.key;
-        if (key === 'C') {
-          current = '';
-          display.textContent = '0';
-          return;
-        }
-        if (key === 'DEL') {
-          current = current.slice(0, -1);
-          display.textContent = current || '0';
-          return;
-        }
-        if (key === '=') {
+        const k = btn.dataset.key;
+        if (k === 'C') { cur = ''; display.textContent = '0'; return; }
+        if (k === 'DEL') { cur = cur.slice(0, -1); display.textContent = cur || '0'; return; }
+        if (k === '=') {
           try {
-            const result = evaluateMathExpression(current || '0');
-            current = String(result);
-            display.textContent = current;
+            cur = String(evaluateMathExpression(cur || '0'));
+            display.textContent = cur;
           } catch {
-            current = '';
+            cur = '';
             display.textContent = 'Error';
           }
           return;
         }
-        current += key;
-        display.textContent = current;
+        cur += k;
+        display.textContent = cur;
       });
     });
   }
 
   function mountMusicDemo(container) {
     const tracks = [
-      { title: 'Emerald Matrix', artist: 'HTML Audio Synth', freq: 220 },
-      { title: 'Crimson Compile', artist: 'WebAudio Track 02', freq: 261.63 },
-      { title: 'CodeVita Drive', artist: 'WebAudio Track 03', freq: 329.63 },
+      { title: 'Cosmic Horizon', artist: 'HTML Audio Synth', freq: 220 },
+      { title: 'Eclipse Pulse', artist: 'WebAudio Track 02', freq: 261.63 },
+      { title: 'Night Compile', artist: 'WebAudio Track 03', freq: 329.63 },
     ];
     let idx = 0;
-    let isPlaying = false;
+    let playing = false;
     let timer = null;
     let progress = 0;
     let audioCtx = null;
     let osc = null;
 
     container.innerHTML = `
-      <span class="demo-box__label">INTERACTIVE HTML MUSIC PLAYER PREVIEW</span>
+      <span class="demo-box__label">INTERACTIVE HTML MUSIC PLAYER</span>
       <div class="demo-player">
         <div class="demo-player__header">
           <div>
             <strong id="mp-title">${tracks[0].title}</strong>
             <div style="font-size:0.78rem;color:var(--text-secondary);" id="mp-artist">${tracks[0].artist}</div>
           </div>
-          <span class="date-pill date-pill--green" id="mp-status">PAUSED</span>
+          <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--champagne);" id="mp-status">PAUSED</span>
         </div>
         <input type="range" id="mp-progress" class="demo-player__progress" min="0" max="100" value="0" aria-label="Track progress" />
         <div class="demo-player__controls">
@@ -556,28 +541,17 @@
     const playBtn = container.querySelector('#mp-play');
 
     function stopSound() {
-      if (osc) {
-        try {
-          osc.stop();
-          osc.disconnect();
-        } catch {
-          // ignore
-        }
-        osc = null;
-      }
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-      isPlaying = false;
+      if (osc) { try { osc.stop(); osc.disconnect(); } catch {} osc = null; }
+      if (timer) { clearInterval(timer); timer = null; }
+      playing = false;
       playBtn.innerHTML = '&#9654; PLAY';
       statusEl.textContent = 'PAUSED';
     }
 
     function startSound() {
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && AudioContextClass) audioCtx = new AudioContextClass();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
         if (audioCtx) {
           if (audioCtx.state === 'suspended') audioCtx.resume();
           const gain = audioCtx.createGain();
@@ -589,11 +563,8 @@
           gain.connect(audioCtx.destination);
           osc.start();
         }
-      } catch {
-        // Fallback visual playback
-      }
-
-      isPlaying = true;
+      } catch {}
+      playing = true;
       playBtn.innerHTML = '&#10074;&#10074; PAUSE';
       statusEl.textContent = 'PLAYING';
       timer = setInterval(() => {
@@ -602,226 +573,417 @@
       }, 200);
     }
 
-    function loadTrack(newIdx) {
-      const wasPlaying = isPlaying;
+    function loadTrack(n) {
+      const was = playing;
       stopSound();
-      idx = (newIdx + tracks.length) % tracks.length;
+      idx = (n + tracks.length) % tracks.length;
       progress = 0;
       progressEl.value = '0';
       titleEl.textContent = tracks[idx].title;
       artistEl.textContent = tracks[idx].artist;
-      if (wasPlaying) startSound();
+      if (was) startSound();
     }
 
-    playBtn.addEventListener('click', () => (isPlaying ? stopSound() : startSound()));
+    playBtn.addEventListener('click', () => (playing ? stopSound() : startSound()));
     container.querySelector('#mp-prev').addEventListener('click', () => loadTrack(idx - 1));
     container.querySelector('#mp-next').addEventListener('click', () => loadTrack(idx + 1));
-    progressEl.addEventListener('input', (e) => {
-      progress = Number(e.target.value);
-    });
-
+    progressEl.addEventListener('input', (e) => { progress = Number(e.target.value); });
     return stopSound;
   }
 
   function mountGalleryDemo(container) {
     const items = [
-      { label: '01 · CRIMSON HORIZON', bg: 'linear-gradient(135deg, #ff1e2d, #2b060d)' },
-      { label: '02 · EMERALD CORE', bg: 'linear-gradient(135deg, #00e676, #062b19)' },
-      { label: '03 · CYBER GRID', bg: 'linear-gradient(135deg, #ff5722, #250806)' },
-      { label: '04 · OBSIDIAN GLASS', bg: 'linear-gradient(135deg, #161622, #00e676)' },
-      { label: '05 · MATRIX NODE', bg: 'linear-gradient(135deg, #00c853, #0f0e14)' },
-      { label: '06 · DUAL PULSE', bg: 'linear-gradient(135deg, #00e676, #c90d1b)' },
+      { label: '01 · LUNAR MIST', bg: 'linear-gradient(135deg, #e8decb, #1e2026)' },
+      { label: '02 · ECLIPSE RING', bg: 'linear-gradient(135deg, #2d3038, #8c8270)' },
+      { label: '03 · STARLIGHT', bg: 'linear-gradient(135deg, #17191f, #5e594e)' },
+      { label: '04 · MONOLITH', bg: 'linear-gradient(135deg, #3a3832, #0c0d10)' },
+      { label: '05 · PORTAL IV', bg: 'linear-gradient(135deg, #a89f8d, #181a20)' },
+      { label: '06 · HORIZON', bg: 'linear-gradient(135deg, #4b473e, #0a0b0e)' },
     ];
-
     container.innerHTML = `
       <span class="demo-box__label">INTERACTIVE HTML IMAGE GALLERY</span>
       <div class="demo-gallery">
-        ${items
-          .map(
-            (item) => `
-          <button type="button" class="demo-gallery__item" style="background:${item.bg}" data-label="${item.label}">
-            <span>${item.label}</span>
-          </button>`
-          )
-          .join('')}
+        ${items.map((it) => `<button type="button" class="demo-gallery__item" style="background:${it.bg}" data-label="${it.label}"><span>${it.label}</span></button>`).join('')}
       </div>
-      <p id="gallery-caption" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);">
-        Select any tile to inspect lightbox caption.
-      </p>
+      <p id="gallery-caption" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--text-secondary);">Select any tile to inspect lightbox caption.</p>
     `;
-
-    const caption = container.querySelector('#gallery-caption');
-    container.querySelectorAll('.demo-gallery__item').forEach((tile) => {
-      tile.addEventListener('click', () => {
-        caption.textContent = `Selected Preview: ${tile.dataset.label}`;
-      });
+    const cap = container.querySelector('#gallery-caption');
+    container.querySelectorAll('.demo-gallery__item').forEach((btn) => {
+      btn.addEventListener('click', () => { cap.textContent = `Selected Preview: ${btn.dataset.label}`; });
     });
   }
 
-  function initProjects() {
-    const filterTabs = document.querySelectorAll('.filter-tab');
-    const cards = document.querySelectorAll('.project-card');
+  function initWorkStage() {
+    let activeIdx = 0;
+    const counterEl = document.getElementById('work-counter');
+    const titleEl = document.getElementById('work-title');
+    const descEl = document.getElementById('work-desc');
+    const tagsEl = document.getElementById('work-tags');
+    const cardEl = document.getElementById('monolith-card');
+    const visualEl = document.getElementById('monolith-visual');
+    const dotsEl = document.getElementById('work-dots');
     const modal = document.getElementById('project-modal');
     const modalContent = document.getElementById('modal-content');
     let cleanupDemo = null;
 
-    filterTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        filterTabs.forEach((t) => t.classList.remove('is-active'));
-        tab.classList.add('is-active');
-        const filter = tab.dataset.filter;
-
-        cards.forEach((card) => {
-          const match = filter === 'all' || card.dataset.category === filter;
-          card.classList.toggle('is-filtered-out', !match);
-        });
+    if (dotsEl) {
+      dotsEl.innerHTML = PROJECTS.map(
+        (_, i) => `<button type="button" class="work__dot ${i === 0 ? 'is-active' : ''}" data-idx="${i}" aria-label="Project ${i + 1}"></button>`
+      ).join('');
+      dotsEl.querySelectorAll('.work__dot').forEach((dot) => {
+        dot.addEventListener('click', () => selectProject(Number(dot.dataset.idx)));
       });
-    });
-
-    function closeModal() {
-      if (!modal) return;
-      if (typeof cleanupDemo === 'function') {
-        cleanupDemo();
-        cleanupDemo = null;
-      }
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-locked');
     }
 
-    function openProjectModal(key) {
-      const data = PROJECT_DATA[key];
-      if (!data || !modal || !modalContent) return;
+    function renderProject(p) {
+      if (counterEl) counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(PROJECTS.length).padStart(2, '0')}`;
+      if (titleEl) titleEl.innerHTML = p.titleHtml;
+      if (descEl) descEl.textContent = p.desc;
+      if (tagsEl) tagsEl.innerHTML = p.tags.map((t) => `<span>${t}</span>`).join('');
+      if (dotsEl) {
+        dotsEl.querySelectorAll('.work__dot').forEach((d, idx) => d.classList.toggle('is-active', idx === activeIdx));
+      }
+      if (visualEl) {
+        visualEl.innerHTML = `
+          <div class="mono-head">
+            <span>${p.eyebrow}</span>
+            <span>${String(activeIdx + 1).padStart(2, '0')}</span>
+          </div>
+          <div class="mono-center">
+            <div class="mono-orbit">
+              <div class="mono-orbit__ring"></div>
+              <span class="mono-orbit__val">${p.orbitVal}</span>
+            </div>
+            <small style="font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.18em;color:var(--text-secondary);">${p.orbitSub}</small>
+            <div class="mono-grid-preview">
+              ${p.cells.map((c, idx) => `<span class="mono-cell ${idx % 3 === 0 ? 'is-lit' : ''}">${c}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mono-foot">
+            <span>${p.demoType ? 'INTERACTIVE DEMO READY' : 'SYSTEM OVERVIEW'}</span>
+            <span>OPEN &nearr;</span>
+          </div>
+        `;
+      }
+    }
 
+    function selectProject(nextIdx) {
+      activeIdx = (nextIdx + PROJECTS.length) % PROJECTS.length;
+      if (cardEl) {
+        cardEl.classList.add('is-switching');
+        setTimeout(() => {
+          renderProject(PROJECTS[activeIdx]);
+          cardEl.classList.remove('is-switching');
+        }, 160);
+      } else {
+        renderProject(PROJECTS[activeIdx]);
+      }
+    }
+
+    document.getElementById('proj-prev')?.addEventListener('click', () => selectProject(activeIdx - 1));
+    document.getElementById('proj-next')?.addEventListener('click', () => selectProject(activeIdx + 1));
+
+    function openModal() {
+      const p = PROJECTS[activeIdx];
+      if (!modal || !modalContent) return;
       modalContent.innerHTML = `
-        <p class="modal__eyebrow">${data.eyebrow}</p>
-        <h3 class="modal__title" id="modal-title">${data.title}</h3>
-        <p class="modal__desc">${data.desc}</p>
-        <ul class="modal__list">
-          ${data.highlights.map((item) => `<li>${item}</li>`).join('')}
-        </ul>
+        <p class="modal__eyebrow">${p.eyebrow}</p>
+        <h3 class="modal__title" id="modal-title">${p.titlePlain}</h3>
+        <p class="modal__desc">${p.desc}</p>
+        <ul class="modal__list">${p.highlights.map((h) => `<li>${h}</li>`).join('')}</ul>
         <div id="modal-demo-mount"></div>
       `;
-
-      const demoMount = modalContent.querySelector('#modal-demo-mount');
-      if (data.demoType && demoMount) {
-        demoMount.className = 'demo-box';
-        if (data.demoType === 'calculator') mountCalculatorDemo(demoMount);
-        if (data.demoType === 'music') cleanupDemo = mountMusicDemo(demoMount);
-        if (data.demoType === 'gallery') mountGalleryDemo(demoMount);
+      const mount = modalContent.querySelector('#modal-demo-mount');
+      if (p.demoType && mount) {
+        mount.className = 'demo-box';
+        if (p.demoType === 'calculator') mountCalculatorDemo(mount);
+        if (p.demoType === 'music') cleanupDemo = mountMusicDemo(mount);
+        if (p.demoType === 'gallery') mountGalleryDemo(mount);
       }
-
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('is-locked');
     }
 
-    cards.forEach((card) => {
-      card.addEventListener('click', () => openProjectModal(card.dataset.project));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openProjectModal(card.dataset.project);
-        }
-      });
-    });
+    function closeModal() {
+      if (!modal) return;
+      if (typeof cleanupDemo === 'function') { cleanupDemo(); cleanupDemo = null; }
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+    }
 
-    document.querySelectorAll('[data-close-modal]').forEach((el) => {
-      el.addEventListener('click', closeModal);
+    document.getElementById('proj-inspect-btn')?.addEventListener('click', openModal);
+    cardEl?.addEventListener('click', openModal);
+    cardEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(); }
     });
-
+    document.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', closeModal));
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
-        closeModal();
-      }
+      if (e.key === 'Escape' && modal?.classList.contains('is-open')) closeModal();
     });
+
+    renderProject(PROJECTS[0]);
   }
 
   /* ------------------------------------------------------------------------
-     7. EXPERIENCE TABS & ACCORDION
+     5. 3D ROTATING TOOLKIT CONSTELLATION SPHERE
      ------------------------------------------------------------------------ */
-  function initExperience() {
-    const expTabs = document.querySelectorAll('.exp-tab');
-    const internshipsPanel = document.getElementById('tab-internships');
-    const certsPanel = document.getElementById('tab-certifications');
+  function initToolkitConstellation() {
+    const canvas = document.getElementById('constellation-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    expTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        expTabs.forEach((t) => t.classList.remove('is-active'));
-        tab.classList.add('is-active');
-        const target = tab.dataset.tab;
-        if (internshipsPanel) internshipsPanel.classList.toggle('is-hidden', target !== 'internships');
-        if (certsPanel) certsPanel.classList.toggle('is-hidden', target !== 'certifications');
-      });
+    const nodes = [
+      { label: 'C', group: 'languages' },
+      { label: 'C++', group: 'languages' },
+      { label: 'Java', group: 'languages' },
+      { label: 'Python', group: 'languages' },
+      { label: 'HTML5', group: 'frontend' },
+      { label: 'CSS3', group: 'frontend' },
+      { label: 'JavaScript', group: 'frontend' },
+      { label: 'DSA', group: 'core' },
+      { label: 'OOP', group: 'core' },
+      { label: '200+ LC', group: 'core' },
+      { label: 'MongoDB', group: 'data' },
+      { label: 'AI Data', group: 'data' },
+      { label: 'MIS', group: 'data' },
+      { label: 'NetDefense', group: 'security' },
+      { label: 'EndpointSec', group: 'security' },
+      { label: 'IoT', group: 'security' },
+    ];
+
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    nodes.forEach((n, i) => {
+      const y = 1 - (i / (nodes.length - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = golden * i;
+      n.x = Math.cos(theta) * r;
+      n.y = y;
+      n.z = Math.sin(theta) * r;
     });
 
-    document.querySelectorAll('.accordion-item').forEach((item) => {
-      const trigger = item.querySelector('.accordion-trigger');
-      if (!trigger) return;
-      trigger.addEventListener('click', () => {
-        const isOpen = item.classList.toggle('is-open');
-        trigger.setAttribute('aria-expanded', String(isOpen));
+    let activeGroup = 'languages';
+    let rotY = 0;
+    let rotX = 0.25;
+
+    document.querySelectorAll('.toolkit__row').forEach((row) => {
+      const activate = () => {
+        document.querySelectorAll('.toolkit__row').forEach((r) => r.classList.remove('is-active'));
+        row.classList.add('is-active');
+        activeGroup = row.dataset.group || 'languages';
+      };
+      row.addEventListener('click', activate);
+      row.addEventListener('mouseenter', activate);
+    });
+
+    function resize() {
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 420;
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!prefersReducedMotion) rotY += 0.0045;
+      const radius = Math.min(w, h) * 0.34;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      const projected = nodes.map((n) => {
+        const x1 = n.x * cosY - n.z * sinY;
+        const z1 = n.x * sinY + n.z * cosY;
+        const y2 = n.y * cosX - z1 * sinX;
+        const z2 = n.y * sinX + z1 * cosX;
+        const scale = 2.6 / (2.6 - z2);
+        return {
+          ...n,
+          px: cx + x1 * radius * scale,
+          py: cy + y2 * radius * scale,
+          pz: z2,
+          scale,
+        };
+      });
+
+      for (let i = 0; i < projected.length; i++) {
+        for (let j = i + 1; j < projected.length; j++) {
+          const a = projected[i];
+          const b = projected[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+          if (dist < 1.15) {
+            const lit = a.group === activeGroup || b.group === activeGroup;
+            ctx.strokeStyle = lit
+              ? 'rgba(232, 222, 203, 0.34)'
+              : 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = lit ? 1.1 : 0.7;
+            ctx.beginPath();
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+            ctx.stroke();
+          }
+        }
+      }
+
+      const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.55);
+      coreGrad.addColorStop(0, 'rgba(232, 222, 203, 0.14)');
+      coreGrad.addColorStop(1, 'rgba(232, 222, 203, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      projected.sort((a, b) => a.pz - b.pz);
+      for (let i = 0; i < projected.length; i++) {
+        const p = projected[i];
+        const isLit = p.group === activeGroup;
+        const depthAlpha = Math.max(0.28, (p.pz + 1.2) / 2.2);
+
+        ctx.fillStyle = isLit
+          ? `rgba(232, 222, 203, ${Math.min(1, depthAlpha + 0.2)})`
+          : `rgba(255, 255, 255, ${depthAlpha * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, isLit ? 4.2 * p.scale : 2.6 * p.scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `${isLit ? '600' : '400'} ${Math.round(11 * p.scale)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isLit
+          ? `rgba(244, 242, 237, ${Math.min(1, depthAlpha + 0.25)})`
+          : `rgba(162, 163, 170, ${depthAlpha * 0.75})`;
+        ctx.fillText(p.label, p.px + 8, p.py + 4);
+      }
+
+      if (!prefersReducedMotion) requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener('resize', resize);
+  }
+
+  /* ------------------------------------------------------------------------
+     6. THE JOURNEY: 3D PORTAL TUNNEL MILESTONES
+     ------------------------------------------------------------------------ */
+  const JOURNEY_STEPS = [
+    {
+      eyebrow: '004 // THE JOURNEY · 01',
+      year: '2025',
+      title: 'B.E., Computer Science & Engineering',
+      org: 'SRM Easwari Engineering College, Chennai · 2025–2029 (Expected)',
+      detail: 'Building strong foundations in C, C++, Java, Python, Data Structures & Algorithms, Object-Oriented Programming, web technologies, databases, and networking.',
+    },
+    {
+      eyebrow: '004 // THE JOURNEY · 02',
+      year: '2026',
+      title: 'Frontend Developer Intern — CodeAlpha (Virtual)',
+      org: '20 Jun 2026 – 20 Jul 2026',
+      detail: 'Built a JavaScript calculator, a personal portfolio website, and an HTML image gallery as internship tasks using HTML and CSS.',
+    },
+    {
+      eyebrow: '004 // THE JOURNEY · 03',
+      year: '2026',
+      title: 'Web Development Intern — Thiranex (Virtual)',
+      org: '5 Sep 2026 – 4 Oct 2026',
+      detail: 'Designed and built a specification-driven personal portfolio website with structured responsive layout.',
+    },
+    {
+      eyebrow: '004 // THE JOURNEY · 04',
+      year: '2026',
+      title: 'Fusion Edge’26 & Design Thinking Bootcamp',
+      org: 'SRM Easwari Engineering College · 25 Sep 2026',
+      detail: 'Participated in the 7-hour Fusion Edge’26 Design Challenge (Next-Gen Design Club & Dept. of Mechanical Engineering) and Design Thinking Bootcamp by Startup Peravai.',
+    },
+  ];
+
+  function initJourneyTunnel() {
+    const eyebrowEl = document.getElementById('journey-eyebrow');
+    const yearEl = document.getElementById('journey-year');
+    const titleEl = document.getElementById('journey-title');
+    const orgEl = document.getElementById('journey-org');
+    const detailEl = document.getElementById('journey-detail');
+    const frames = document.querySelectorAll('.portal-frame');
+    const chips = document.querySelectorAll('.year-chip');
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.step || 0);
+        const item = JOURNEY_STEPS[idx];
+        if (!item) return;
+
+        chips.forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+
+        if (eyebrowEl) eyebrowEl.textContent = item.eyebrow;
+        if (yearEl) yearEl.textContent = item.year;
+        if (titleEl) titleEl.textContent = item.title;
+        if (orgEl) orgEl.textContent = item.org;
+        if (detailEl) detailEl.textContent = item.detail;
+
+        frames.forEach((f, fIdx) => {
+          const scale = 1 + ((idx + fIdx) % 4) * 0.04;
+          f.style.transform = `scale(${scale})`;
+        });
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     8. CONTACT FORM & COPY EMAIL
+     7. CONTACT FORM & PHONE COPY
      ------------------------------------------------------------------------ */
   function initContact() {
-    const copyBtn = document.getElementById('copy-email-btn');
-    const copyHint = document.getElementById('copy-hint');
+    const copyPhone = document.getElementById('copy-phone-btn');
     const form = document.getElementById('contact-form');
     const status = document.getElementById('form-status');
 
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        const email = copyBtn.dataset.email || 'suchith047kumar@gmail.com';
-        try {
-          await navigator.clipboard.writeText(email);
-          if (copyHint) copyHint.textContent = 'COPIED!';
-          setTimeout(() => {
-            if (copyHint) copyHint.textContent = 'COPY';
-          }, 1800);
-        } catch {
-          if (copyHint) copyHint.textContent = email;
-        }
-      });
-    }
+    copyPhone?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('+91 9566266017');
+        if (status) status.textContent = 'Phone number +91 9566266017 copied to clipboard.';
+      } catch {
+        window.location.href = 'tel:+919566266017';
+      }
+    });
 
-    if (form && status) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = form.querySelector('#contact-name').value.trim();
-        const email = form.querySelector('#contact-email').value.trim();
-        const message = form.querySelector('#contact-message').value.trim();
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = form.querySelector('#contact-name').value.trim();
+      const email = form.querySelector('#contact-email').value.trim();
+      const message = form.querySelector('#contact-message').value.trim();
 
-        if (!name || !email || !message) {
+      if (!name || !email || !message) {
+        if (status) {
           status.textContent = 'Please complete all fields before sending.';
           status.classList.add('is-error');
-          return;
         }
+        return;
+      }
 
+      if (status) {
         status.classList.remove('is-error');
-        const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-        window.location.href = `mailto:suchith047kumar@gmail.com?subject=${subject}&body=${body}`;
         status.textContent = 'Opening your email client to send message to Suchith...';
-        form.reset();
-      });
-    }
+      }
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      window.location.href = `mailto:suchith047kumar@gmail.com?subject=${subject}&body=${body}`;
+      form.reset();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     hydrateMediaBundle();
-    initEmberCanvas();
-    initPreloader();
-    initFontSwitcher();
-    initNavigation();
-    initScrollAnimations();
-    initTiltEffects();
-    initProjects();
-    initExperience();
+    initUniverseStarfield();
+    initParticleMorphWord();
+    initNavAndScroll();
+    initWorkStage();
+    initToolkitConstellation();
+    initJourneyTunnel();
     initContact();
   });
 })();
