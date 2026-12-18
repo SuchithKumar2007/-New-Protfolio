@@ -5,15 +5,17 @@
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 const MEDIA = window.__PORTFOLIO_MEDIA__ || {};
-const mediaSrc = (p) => MEDIA[p] || p;
+const mediaSrc = (p) => MEDIA[p] || (p === 'assets/portrait.jpg' && MEDIA.portraitDataUri) || p;
 
 document.querySelectorAll('img[src^="assets/"]').forEach((img) => {
   const k = img.getAttribute('src');
-  if (MEDIA[k]) img.src = MEDIA[k];
+  const resolved = mediaSrc(k);
+  if (resolved !== k) img.src = resolved;
 });
 document.querySelectorAll('a[href^="assets/"]').forEach((a) => {
   const k = a.getAttribute('href');
-  if (MEDIA[k]) a.href = MEDIA[k];
+  const resolved = mediaSrc(k);
+  if (resolved !== k) a.href = resolved;
 });
 
 const yearEl = $('#year');
@@ -465,38 +467,54 @@ function buildThreeScene() {
 }
 
 /* --------------------------------------------------------------------------
-   4. Master Timeline Controller (15.5s Cinematic Intro)
+   4. Master Timeline Controller (17.8s Cinematic Intro)
    -------------------------------------------------------------------------- */
 const threeScene = buildThreeScene();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const TOTAL_MS = 18400;
+const TOTAL_MS = 17800;
 let startTime = 0;
 let rafId = 0;
 let isLanded = false;
 let sfxFired = {};
 let lastBoltTime = 0;
 let thunderBolts = [];
+let thunderSparks = [];
 let thunderFlash = 0;
 
 function spawnBolt(w, h) {
-  const startX = w * (0.15 + Math.random() * 0.7);
+  const startX = w * (0.12 + Math.random() * 0.76);
   const segs = [];
   let x = startX;
   let y = 0;
-  const steps = 14;
+  const steps = 15;
   for (let i = 0; i < steps; i++) {
-    const nx = x + (Math.random() - 0.5) * 110;
+    const nx = x + (Math.random() - 0.5) * 125;
     const ny = y + (h / steps) * (0.85 + Math.random() * 0.3);
     segs.push([x, y, nx, ny]);
-    if (Math.random() > 0.65) {
-      segs.push([nx, ny, nx + (Math.random() - 0.5) * 130, ny + 70 + Math.random() * 80]);
+    if (Math.random() > 0.6) {
+      segs.push([nx, ny, nx + (Math.random() - 0.5) * 150, ny + 75 + Math.random() * 90]);
     }
     x = nx;
     y = ny;
   }
   thunderBolts.push({ segs, life: 1.0 });
-  thunderFlash = 0.65;
+  thunderFlash = 0.78;
+  for (let s = 0; s < 18; s++) {
+    thunderSparks.push({
+      x: startX + (Math.random() - 0.5) * 260,
+      y: h * (0.2 + Math.random() * 0.55),
+      vx: (Math.random() - 0.5) * 7,
+      vy: (Math.random() - 0.5) * 7,
+      life: 1.0,
+    });
+  }
+  if (walkStage) {
+    walkStage.classList.remove('is-strike');
+    void walkStage.offsetWidth;
+    walkStage.classList.add('is-strike');
+    setTimeout(() => walkStage.classList.remove('is-strike'), 240);
+  }
 }
 
 function renderThunder(now) {
@@ -507,7 +525,7 @@ function renderThunder(now) {
   if (!ctx) return;
 
   ctx.clearRect(0, 0, w, h);
-  if (now - lastBoltTime > 420 + Math.random() * 480) {
+  if (now - lastBoltTime > 360 + Math.random() * 420) {
     lastBoltTime = now;
     spawnBolt(w, h);
   }
@@ -515,16 +533,16 @@ function renderThunder(now) {
   if (thunderFlash > 0.01) {
     ctx.fillStyle = `rgba(255, 228, 170, ${(thunderFlash * 0.28).toFixed(3)})`;
     ctx.fillRect(0, 0, w, h);
-    thunderFlash *= 0.86;
+    thunderFlash *= 0.85;
   }
 
   thunderBolts = thunderBolts.filter((b) => b.life > 0.05);
   thunderBolts.forEach((b) => {
     ctx.save();
-    ctx.strokeStyle = `rgba(255, 244, 200, ${b.life.toFixed(2)})`;
+    ctx.strokeStyle = `rgba(255, 248, 214, ${b.life.toFixed(2)})`;
     ctx.shadowColor = '#FFD36B';
-    ctx.shadowBlur = 24;
-    ctx.lineWidth = 2.6;
+    ctx.shadowBlur = 28;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     b.segs.forEach(([x1, y1, x2, y2]) => {
       ctx.moveTo(x1, y1);
@@ -533,6 +551,15 @@ function renderThunder(now) {
     ctx.stroke();
     ctx.restore();
     b.life *= 0.84;
+  });
+
+  thunderSparks = thunderSparks.filter((sp) => sp.life > 0.05);
+  thunderSparks.forEach((sp) => {
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.life *= 0.9;
+    ctx.fillStyle = `rgba(255, 211, 107, ${sp.life.toFixed(2)})`;
+    ctx.fillRect(sp.x, sp.y, 3, 3);
   });
 }
 
@@ -565,7 +592,7 @@ function landImmediately() {
   document.body.classList.add('bars-away', 'is-landed');
   if (comicEl) comicEl.classList.add('is-done');
   if (monitorEl) monitorEl.classList.remove('is-visible');
-  if (walkStage) walkStage.classList.remove('is-active');
+  if (walkStage) walkStage.classList.remove('is-active', 'is-strike');
   if (sfxEl) sfxEl.innerHTML = '';
   if (metalOverlay) metalOverlay.style.opacity = '0';
   if (pageEl) pageEl.setAttribute('aria-hidden', 'false');
@@ -594,7 +621,6 @@ function updateTimeline(now) {
       }
     });
 
-    // Golden light melt between panels
     if (goldMelt) {
       const melt = local > 0.78 ? (local - 0.78) / 0.22 : local < 0.16 ? 1 - local / 0.16 : 0;
       goldMelt.style.opacity = (melt * 0.88).toFixed(2);
@@ -627,29 +653,25 @@ function updateTimeline(now) {
     monitorEl.classList.remove('is-visible');
   }
 
-  // Act 3: 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (live behind monitor from 6000ms -> 13400ms)
-  if (elapsed >= 5800 && elapsed < 13600) {
-    const prog3D = Math.max(0, Math.min(1, (elapsed - 6000) / 7200));
+  // Act 3: 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (ONLY ONCE: 6000ms -> 13300ms)
+  if (elapsed >= 5800 && elapsed < 13400) {
+    if (stageEl) stageEl.style.opacity = '1';
+    const prog3D = Math.max(0, Math.min(1, (elapsed - 6000) / 7000));
     threeScene.renderAt(prog3D, sec);
   }
 
-  // Act 4: Cinematic Photo + SUCHITH Backdrop + Thunder Storm (13300ms -> 17600ms)
-  if (elapsed >= 13300 && elapsed < 17600) {
+  // Act 4: Animated Thunder Photo + Sparks + Lightning (13200ms -> 17800ms, hides #stage so 3D title never repeats)
+  if (elapsed >= 13200) {
+    if (elapsed >= 13700 && stageEl) stageEl.style.opacity = '0';
     if (walkStage) walkStage.classList.add('is-active');
     renderThunder(now);
   } else if (walkStage) {
     walkStage.classList.remove('is-active');
   }
 
-  // Act 5: Widescreen bars away + Nameplate dock + Hero reveal (17200ms -> 18400ms)
-  if (elapsed >= 17200) {
+  // Act 5: Widescreen bars slide away just before landing on the hero (17100ms -> 17800ms)
+  if (elapsed >= 17100) {
     document.body.classList.add('bars-away');
-    if (metalOverlay && metalDock) {
-      metalOverlay.style.opacity = '1';
-      if (elapsed >= 17550) {
-        metalDock.classList.add('is-docked');
-      }
-    }
   }
 
   if (elapsed >= TOTAL_MS) {
@@ -671,8 +693,10 @@ function startIntro() {
 
   if (comicEl) comicEl.classList.remove('is-done');
   if (monitorEl) monitorEl.classList.remove('is-visible');
-  if (walkStage) walkStage.classList.remove('is-active');
+  if (walkStage) walkStage.classList.remove('is-active', 'is-strike');
+  if (stageEl) stageEl.style.opacity = '1';
   thunderBolts = [];
+  thunderSparks = [];
   thunderFlash = 0;
   lastBoltTime = 0;
   if (monitorFrame) {
@@ -921,7 +945,7 @@ function openDemo(key) {
   } else if (key === 'gallery') {
     modalBadge.textContent = 'VISUAL GALLERY';
     modalTitle.textContent = 'Image Gallery (HTML)';
-  const imgs = [
+    const imgs = [
       [mediaSrc('assets/portrait.jpg'), 'Studio Portrait'],
       [mediaSrc('assets/comic/suchith-thunder.jpg'), 'Suchith · Thunder Edition'],
       [mediaSrc('assets/comic/comic-me.jpg'), 'Comic Portrait'],
