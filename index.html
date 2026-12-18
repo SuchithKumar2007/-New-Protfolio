@@ -1,509 +1,582 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUCHITH KUMAR V S | Red Neon Developer Portfolio</title>
-  <meta
-    name="description"
-    content="Portfolio of Suchith Kumar V S — B.E. Computer Science and Engineering at SRM Easwari Engineering College, Chennai."
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css" />
-  <!-- Synchronous portrait hydration so image renders reliably on GitHub + Vercel -->
-  <script src="assets/media-bundle.js"></script>
-</head>
-<body class="is-intro-active">
-  <!-- 00:00 CINEMATIC INTRO SPLASH OVERLAY (AS IN VIDEO) -->
-  <div id="intro-splash" class="intro-splash" aria-hidden="true">
-    <div class="intro-splash__inner">
-      <p class="intro-splash__text">THE DEVELOPER &amp; PROBLEM SOLVER YOU NEED</p>
-      <div class="intro-splash__bar"><span></span></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suchith Kumar V S — Cinematic Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio of Suchith Kumar V S — B.E. Computer Science and Engineering student at SRM Easwari Engineering College, Chennai."
+    />
+    <meta property="og:title" content="Suchith Kumar V S — Cinematic Portfolio" />
+    <meta
+      property="og:description"
+      content="A developer portfolio that opens like a superhero film: a comic, a glowing monitor portal, a 3D corridor of pictures, and a brushed-metal name plate."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#D4121A" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23D4121A'/%3E%3Ctext x='50%25' y='60%25' font-family='Arial Black,Arial' font-size='36' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="assets/media-bundle.js"></script>
+  </head>
+  <body class="is-intro">
+    <!-- 3D Three.js Stage (Corridor, Brushed-Metal SUCHITH + PORTFOLIO, Mouse-Reactive Lighting) -->
+    <div id="stage" aria-hidden="true">
+      <canvas id="gl"></canvas>
     </div>
-  </div>
 
-  <!-- Scroll Progress & Cursor Neon Spotlight -->
-  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
-  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+    <!-- Act 1: 6-Panel Comic Opening (Melts through golden light) -->
+    <div id="comic" aria-hidden="true">
+      <div class="comic-panel" data-panel="0">
+        <img src="assets/comic/comic-me.jpg" alt="" />
+      </div>
+      <div class="comic-panel" data-panel="1">
+        <img src="assets/comic/comic-eyes.jpg" alt="" />
+      </div>
+      <div class="comic-panel" data-panel="2">
+        <img src="assets/comic/comic-hands.jpg" alt="" />
+      </div>
+      <div class="comic-panel" data-panel="3">
+        <img src="assets/comic/comic-coffee.jpg" alt="" />
+      </div>
+      <div class="comic-panel" data-panel="4">
+        <img src="assets/comic/comic-cables.jpg" alt="" />
+      </div>
+      <div class="comic-panel comic-panel--ship" data-panel="5">
+        <img src="assets/comic/comic-hands.jpg" alt="" />
+        <div class="ship-shockwave"></div>
+      </div>
+      <div class="comic-speedlines"></div>
+      <div class="comic-halftone"></div>
+      <div id="gold-melt"></div>
+    </div>
 
-  <!-- Full-Viewport Animated Glowing Red & Orange Bokeh Particles -->
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+    <!-- Act 2: Over-the-Shoulder Monitor Shot with Live 3D Portal Window & God Rays -->
+    <div id="monitor" aria-hidden="true">
+      <div class="monitor-frame">
+        <img class="monitor-art" src="assets/comic/comic-monitor.jpg" alt="" />
+        <div class="monitor-rays"></div>
+      </div>
+    </div>
 
-  <!-- Deep Red / Crimson Atmospheric Vignette -->
-  <div class="crimson-atmosphere" aria-hidden="true">
-    <div class="atmo-glow atmo-glow--hero"></div>
-    <div class="atmo-glow atmo-glow--mid"></div>
-    <div class="atmo-glow atmo-glow--low"></div>
-  </div>
+    <!-- Big Yellow Comic SFX Overlay (CLACK!, THUD!, ZAP!, SHIP!) -->
+    <div id="sfx" aria-hidden="true"></div>
 
-  <!-- Minimalist Sticky Navigation -->
-  <header id="navbar" class="navbar">
-    <div class="container navbar__inner">
-      <a href="#home" class="brand" aria-label="Suchith Kumar V S Home">
-        <span>SUCHITH<span class="dot">.</span></span>
-      </a>
+    <!-- Act 4: Cinematic Photo + SUCHITH Backdrop + Thunder/Lightning Storm -->
+    <div id="walk-stage" aria-hidden="true">
+      <img class="walk-thunder-art" src="assets/comic/suchith-thunder.jpg" alt="" />
+      <canvas id="thunder-canvas"></canvas>
+      <div class="walk-role-tag" id="walk-role-tag">COMPUTER SCIENCE ENGINEER</div>
+    </div>
 
-      <nav class="navbar__links" aria-label="Primary Navigation">
-        <a href="#projects" class="nav-link">Projects</a>
-        <a href="#about" class="nav-link">About</a>
-        <a href="#internships" class="nav-link">Internships</a>
-        <a href="#skills" class="nav-link">Skills</a>
-        <a href="#certifications" class="nav-link">Certificates</a>
-        <a href="#contact" class="nav-link">Contact</a>
-      </nav>
+    <!-- Brushed-Metal Title / Job-Title Swing Overlay for Walk-In Transition -->
+    <div id="metal-overlay" aria-hidden="true">
+      <div class="metal-plate-dock" id="metal-dock">SUCHITH</div>
+    </div>
 
-      <div class="navbar__actions">
-        <a
-          href="assets/Suchith_Kumar_Resume.pdf"
-          download="Suchith_Kumar_V_S_Resume.pdf"
-          data-resume-download
-          class="btn btn--neon btn--sm"
-        >
-          Resume &nearr;
+    <!-- Widescreen Letterbox Bars, Film Grain & Vignette -->
+    <div class="bars" aria-hidden="true">
+      <div class="bar top"></div>
+      <div class="bar bottom"></div>
+    </div>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <button id="skip" type="button">Skip intro <span>&rsaquo;</span></button>
+
+    <!-- Living Cinematic Ember & Light-Beam Background (active inside portfolio) -->
+    <canvas id="bg-fx" aria-hidden="true"></canvas>
+
+    <!-- Actual Portfolio Page -->
+    <div id="scroll-bar" aria-hidden="true"></div>
+    <main id="page" aria-hidden="true">
+      <header class="nav" id="navbar">
+        <a class="brand" href="#top">
+          <span class="brand-plate" id="nav-plate">SUCHITH</span>
+          <span class="brand-sub">Kumar V S</span>
         </a>
-        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-
-    <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
-      <a href="#home" class="mobile-link">Home</a>
-      <a href="#projects" class="mobile-link">Projects</a>
-      <a href="#about" class="mobile-link">About</a>
-      <a href="#internships" class="mobile-link">Internships &amp; Achievements</a>
-      <a href="#skills" class="mobile-link">Technical Skills</a>
-      <a href="#certifications" class="mobile-link">Certifications</a>
-      <a href="#contact" class="mobile-link">Contact</a>
-    </div>
-  </header>
-
-  <main>
-    <!-- ====================================================================
-         00:01-00:07 HERO (MASSIVE BOLD NAME + GLOWING RED HALO PORTRAIT + LIGHT SHARDS)
-         ==================================================================== -->
-    <section id="home" class="hero">
-      <div class="container hero__stage">
-        <div class="hero__left">
-          <div class="hero__tag-pill">
-            <span class="dot-live"></span>
-            <span>B.E. CSE · SRM EASWARI · CHENNAI</span>
-          </div>
-
-          <h1 class="hero__name">
-            SUCHITH<br />
-            <span class="nowrap">KUMAR <span class="neon-accent">V S</span></span>
-          </h1>
-
-          <p class="hero__role">
-            <span id="typed-role">SOFTWARE &amp; WEB DEVELOPER</span><span class="caret" aria-hidden="true">_</span>
-          </p>
-
-          <p class="hero__bio">
-            Computer Science and Engineering student building skills in data structures, web
-            development, databases, and networking through coding practice and internships.
-          </p>
-
-          <div class="hero__actions">
-            <a href="#projects" class="btn btn--neon">VIEW PROJECTS &rarr;</a>
-            <a
-              href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn--ghost"
-            >
-              LINKEDIN &nearr;
-            </a>
-            <a
-              href="https://github.com/SuchithKumar2007"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn--ghost"
-            >
-              GITHUB &nearr;
-            </a>
-          </div>
-        </div>
-
-        <!-- Glowing Red Halo Portrait with Tilted Neon Glass Streaks (matching video 00:02-00:06) -->
-        <div class="hero__right">
-          <div class="portrait-rig" id="portrait-rig">
-            <div class="portrait-shard portrait-shard--1" aria-hidden="true"></div>
-            <div class="portrait-shard portrait-shard--2" aria-hidden="true"></div>
-            <div class="portrait-halo" aria-hidden="true"></div>
-            <div class="portrait-circle">
-              <img
-                id="hero-portrait-img"
-                data-portrait-src
-                src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
-                alt="Portrait of Suchith Kumar V S"
-                class="portrait-img"
-              />
-              <div class="portrait-crimson-grade" aria-hidden="true"></div>
-              <div class="portrait-bottom-fade" aria-hidden="true"></div>
-            </div>
-            <div class="portrait-chip portrait-chip--left">200+ LEETCODE</div>
-            <div class="portrait-chip portrait-chip--right">8 CERTIFICATES</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         00:08-00:09 BIG KPI STATS STRIP (3 BIG NUMBERS LIKE 149+ / 99% / 97%)
-         ==================================================================== -->
-    <section class="stats-strip reveal" aria-label="Key milestones">
-      <div class="container stats-strip__grid">
-        <div class="stat-slab glass-box">
-          <div class="stat-slab__num"><span class="counter" data-target="200">0</span>+</div>
-          <div class="stat-slab__label">LEETCODE PROBLEMS SOLVED</div>
-        </div>
-        <div class="stat-slab glass-box">
-          <div class="stat-slab__num"><span class="counter" data-target="8">0</span></div>
-          <div class="stat-slab__label">VERIFIED CERTIFICATIONS</div>
-        </div>
-        <div class="stat-slab glass-box">
-          <div class="stat-slab__num"><span class="counter" data-target="5">0</span>+</div>
-          <div class="stat-slab__label">PROJECTS &amp; LIVE DEMOS</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         00:10-00:17 PROJECTS. (CENTERED DISPLAY + CONTINUOUS 3D SWEEPING SHOWCASE)
-         ==================================================================== -->
-    <section id="projects" class="section section--projects">
-      <div class="container">
-        <div class="projects-header reveal">
-          <span class="mono-eyebrow">01 // SELECTED BUILDS &amp; LIVE DEMOS</span>
-          <h2 class="mega-heading">PROJECTS<span class="neon-accent">.</span></h2>
-          <p class="projects-sub">Hover to pause · Click any project card to launch its live interactive demo or overview</p>
-        </div>
-      </div>
-
-      <!-- Continuous sweeping perspective track matching 00:13-00:17 in video -->
-      <div class="marquee-viewport reveal">
-        <div class="marquee-track" id="projects-track"></div>
-      </div>
-
-      <!-- Filterable quick controls below marquee for easy mobile & desktop navigation -->
-      <div class="container projects-controls reveal">
-        <div class="filter-bar" id="projects-filter">
-          <button type="button" class="chip-btn is-active" data-proj-cat="all">All Projects (5)</button>
-          <button type="button" class="chip-btn" data-proj-cat="systems">Systems</button>
-          <button type="button" class="chip-btn" data-proj-cat="web">Web &amp; Interactive Demos</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         00:18-00:24 ABOUT SUCHITH. (EDITORIAL GLASS CARD + TILTED PORTRAIT CARD)
-         ==================================================================== -->
-    <section id="about" class="section section--about">
-      <div class="container about-layout">
-        <div class="about-left reveal">
-          <span class="mono-eyebrow">02 // WHO I AM</span>
-          <h2 class="mega-heading">ABOUT <span class="neon-accent">SUCHITH.</span></h2>
-
-          <div class="about-box glass-box">
-            <p class="about-box__lead">
-              Computer Science and Engineering undergraduate at <strong>SRM Easwari Engineering College, Chennai</strong>
-              (2025–2029 Expected), passionate about software development and emerging technologies.
-            </p>
-            <p class="about-box__body">
-              Building practical expertise in data structures, web development, databases, and networking
-              through algorithmic coding practice (200+ LeetCode, TCS CodeVita Season 13), virtual internships
-              at CodeAlpha and Thiranex, and collegiate hackathons.
-            </p>
-
-            <div class="about-meta-grid">
-              <div>
-                <span class="meta-key">EDUCATION</span>
-                <strong>B.E. Computer Science &amp; Eng.</strong>
-              </div>
-              <div>
-                <span class="meta-key">LANGUAGES</span>
-                <strong>English, Tamil</strong>
-              </div>
-              <div>
-                <span class="meta-key">LINKEDIN ID</span>
-                <a href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/" target="_blank" rel="noopener noreferrer" class="neon-link">
-                  suchith-kumar-v-s-922927381
-                </a>
-              </div>
-              <div>
-                <span class="meta-key">GITHUB</span>
-                <a href="https://github.com/SuchithKumar2007" target="_blank" rel="noopener noreferrer" class="neon-link">
-                  SuchithKumar2007
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-right reveal reveal--delay">
-          <div class="tilted-card glass-box">
-            <div class="tilted-card__img-wrap">
-              <img
-                id="about-portrait-img"
-                data-portrait-src
-                src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="
-                alt="Suchith Kumar V S"
-                class="tilted-card__img"
-              />
-              <div class="portrait-crimson-grade" aria-hidden="true"></div>
-            </div>
-            <div class="tilted-card__foot">
-              <span>SUCHITH KUMAR V S</span>
-              <span>CHENNAI · B.E. CSE</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         00:25-00:27 INTERNSHIPS & ACHIEVEMENTS. (GLOWING STACKED ROWS)
-         ==================================================================== -->
-    <section id="internships" class="section section--rows">
-      <div class="container">
-        <div class="section-center reveal">
-          <span class="mono-eyebrow">03 // EXPERIENCE &amp; COMPETITIVE MILESTONES</span>
-          <h2 class="mega-heading">INTERNSHIPS &amp; <span class="neon-accent">ACHIEVEMENTS.</span></h2>
-        </div>
-
-        <div class="neon-rows">
-          <article class="neon-row glass-box reveal">
-            <div class="neon-row__left">
-              <span class="neon-dot"></span>
-              <div>
-                <h3>Frontend Developer Intern — CodeAlpha (Virtual)</h3>
-                <p>Built a JavaScript calculator, portfolio website, and image gallery using HTML &amp; CSS.</p>
-              </div>
-            </div>
-            <div class="neon-row__right">20 JUN – 20 JUL 2026</div>
-          </article>
-
-          <article class="neon-row glass-box reveal">
-            <div class="neon-row__left">
-              <span class="neon-dot"></span>
-              <div>
-                <h3>Web Development Intern — Thiranex (Virtual)</h3>
-                <p>Designed and engineered a personal portfolio website based on given specifications.</p>
-              </div>
-            </div>
-            <div class="neon-row__right">5 SEP – 4 OCT 2026</div>
-          </article>
-
-          <article class="neon-row glass-box reveal">
-            <div class="neon-row__left">
-              <span class="neon-dot"></span>
-              <div>
-                <h3>200+ LeetCode Problems &amp; TCS CodeVita Season 13</h3>
-                <p>Consistent algorithmic problem solving in C++, Java, and Python across competitive contests.</p>
-              </div>
-            </div>
-            <div class="neon-row__right">COMPETITIVE CODING</div>
-          </article>
-
-          <article class="neon-row glass-box reveal">
-            <div class="neon-row__left">
-              <span class="neon-dot"></span>
-              <div>
-                <h3>Fusion Edge’26 &amp; Design Thinking Bootcamp</h3>
-                <p>7-hour design challenge (Next-Gen Design Club &amp; Dept. of Mechanical Eng.) + Startup Peravai Bootcamp.</p>
-              </div>
-            </div>
-            <div class="neon-row__right">25 SEP 2026 · SRM</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         00:28-00:31 TECHNICAL SKILLS. (2-COL BARS) + MY ARSENAL. + CERTIFICATES
-         ==================================================================== -->
-    <section id="skills" class="section section--skills">
-      <div class="container">
-        <div class="section-center reveal">
-          <span class="mono-eyebrow">04 // ENGINEERING CAPABILITIES</span>
-          <h2 class="mega-heading">TECHNICAL <span class="neon-accent">SKILLS.</span></h2>
-        </div>
-
-        <!-- 2-column animated glowing progress bars matching 00:28-00:29 -->
-        <div class="skills-bars-grid" id="skills-bars-grid">
-          <div class="skill-bar-card glass-box reveal" data-pct="92">
-            <div class="skill-bar-card__top"><span>C / C++ Programming &amp; DSA</span><strong>92%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-
-          <div class="skill-bar-card glass-box reveal" data-pct="88">
-            <div class="skill-bar-card__top"><span>Java &amp; Object-Oriented Programming</span><strong>88%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-
-          <div class="skill-bar-card glass-box reveal" data-pct="86">
-            <div class="skill-bar-card__top"><span>Python Programming</span><strong>86%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-
-          <div class="skill-bar-card glass-box reveal" data-pct="94">
-            <div class="skill-bar-card__top"><span>HTML5 &amp; CSS3 Frontend UI</span><strong>94%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-
-          <div class="skill-bar-card glass-box reveal" data-pct="85">
-            <div class="skill-bar-card__top"><span>JavaScript &amp; Interactive Web Apps</span><strong>85%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-
-          <div class="skill-bar-card glass-box reveal" data-pct="82">
-            <div class="skill-bar-card__top"><span>MongoDB, MIS &amp; Networking</span><strong>82%</strong></div>
-            <div class="skill-track"><div class="skill-fill"></div></div>
-          </div>
-        </div>
-
-        <!-- MY ARSENAL. square icon grid matching 00:30-00:31 -->
-        <div class="arsenal-block reveal">
-          <h3 class="arsenal-title">MY <span class="neon-accent">ARSENAL.</span></h3>
-          <div class="arsenal-grid">
-            <div class="arsenal-tile glass-box"><strong>C</strong><span>Lang</span></div>
-            <div class="arsenal-tile glass-box"><strong>C++</strong><span>DSA</span></div>
-            <div class="arsenal-tile glass-box"><strong>Java</strong><span>OOP</span></div>
-            <div class="arsenal-tile glass-box"><strong>Python</strong><span>Code</span></div>
-            <div class="arsenal-tile glass-box"><strong>HTML5</strong><span>Web</span></div>
-            <div class="arsenal-tile glass-box"><strong>CSS3</strong><span>Style</span></div>
-            <div class="arsenal-tile glass-box"><strong>JS</strong><span>Logic</span></div>
-            <div class="arsenal-tile glass-box"><strong>Mongo</strong><span>NoSQL</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         CERTIFICATIONS (8 LINKEDIN & RESUME CREDENTIALS)
-         ==================================================================== -->
-    <section id="certifications" class="section section--certs">
-      <div class="container">
-        <div class="section-center reveal">
-          <span class="mono-eyebrow">05 // VERIFIED CERTIFICATIONS (8)</span>
-          <h2 class="mega-heading">CERTIFICATIONS<span class="neon-accent">.</span></h2>
-        </div>
-
-        <div class="certs-grid" id="certs-grid"></div>
-
-        <div class="certs-cta reveal">
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#about">About</a>
+          <a href="#work">Projects</a>
+          <a href="#experience">Internships</a>
+          <a href="#skills">Skills</a>
+          <a href="#certificates">Certificates</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="nav-actions">
+          <button id="cmd-open" class="nav-cmd" type="button" title="Command Palette (Ctrl+K)">
+            <span>&gt;_</span>
+            <kbd>Ctrl K</kbd>
+          </button>
           <a
-            href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/details/certifications/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--ghost"
+            class="nav-cta"
+            href="assets/Suchith_Kumar_Resume.pdf"
+            download="Suchith_Kumar_V_S_Resume.pdf"
           >
-            VIEW ON LINKEDIN (suchith-kumar-v-s-922927381) &nearr;
+            Resume &nearr;
           </a>
         </div>
-      </div>
-    </section>
+      </header>
 
-    <!-- ====================================================================
-         00:32-00:40 CONTACT. (CENTERED CRIMSON GLASS PANEL)
-         ==================================================================== -->
-    <section id="contact" class="section section--contact">
-      <div class="container">
-        <div class="section-center reveal">
-          <span class="mono-eyebrow">06 // GET IN TOUCH</span>
-          <h2 class="mega-heading">CONTACT<span class="neon-accent">.</span></h2>
-        </div>
-
-        <div class="contact-box glass-box reveal">
-          <div class="contact-top-pills">
-            <button type="button" id="copy-phone-btn" class="status-pill status-pill--accent">
-              <span class="dot-live"></span>
-              <span>+91 9566266017 (COPY)</span>
-            </button>
-            <a href="mailto:suchith047kumar@gmail.com" class="status-pill">
-              suchith047kumar@gmail.com
-            </a>
-            <a
-              href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="status-pill"
-            >
-              in/suchith-kumar-v-s-922927381 &nearr;
-            </a>
-            <a
-              href="https://github.com/SuchithKumar2007"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="status-pill"
-            >
-              github.com/SuchithKumar2007 &nearr;
-            </a>
+      <!-- Hero Section (Crimson #D4121A Backdrop + Brushed-Metal Title + Clean Portrait) -->
+      <section class="hero" id="top">
+        <div class="hero-crimson-bg" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Chennai, Tamil Nadu &middot; B.E. CSE (2025&ndash;2029)</p>
+            <h1 class="hero-metal-title" id="hero-title">
+              <span class="metal-word">COMPUTER</span>
+              <span class="metal-word">SCIENCE</span>
+              <span class="metal-word metal-word--accent">ENGINEER</span>
+            </h1>
+            <p class="hero-role-ticker" aria-live="polite">
+              <span class="ticker-prefix">&gt;_</span>
+              <span id="role-ticker">Software &amp; Web Developer</span><span class="ticker-caret"></span>
+            </p>
+            <p class="lede">
+              Computer Science and Engineering student building skills in data structures, web
+              development, databases, and networking through coding practice and internships.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#work">See the work &rarr;</a>
+              <a
+                class="btn ghost"
+                href="assets/Suchith_Kumar_Resume.pdf"
+                download="Suchith_Kumar_V_S_Resume.pdf"
+              >
+                Download r&eacute;sum&eacute; &nearr;
+              </a>
+            </div>
+            <ul class="hero-meta">
+              <li><strong>200+</strong><span>LeetCode problems</span></li>
+              <li><strong>2</strong><span>Virtual internships</span></li>
+              <li><strong>2029</strong><span>B.E. CSE, expected</span></li>
+            </ul>
           </div>
 
-          <form id="contact-form" class="contact-form" novalidate>
-            <div class="form-row">
-              <label class="field">
-                <span>YOUR NAME</span>
-                <input id="contact-name" type="text" placeholder="Your Name" required />
-              </label>
-              <label class="field">
-                <span>YOUR EMAIL</span>
-                <input id="contact-email" type="email" placeholder="your.email@example.com" required />
-              </label>
+          <div class="hero-portrait-wrap">
+            <div class="portrait-card" id="portrait-card">
+              <div class="portrait-hud" aria-hidden="true">
+                <span class="hud-badge">B.E. CSE &middot; 2029</span>
+                <span class="hud-dot"></span>
+              </div>
+              <img src="assets/portrait.jpg" alt="Suchith Kumar V S" class="portrait-main" />
+              <img src="assets/comic/comic-me.jpg" alt="Suchith Kumar V S Comic" class="portrait-comic" />
+              <button type="button" id="toggle-comic-avatar" class="portrait-toggle" title="Switch Real / Comic Portrait">
+                Comic Mode
+              </button>
+              <div class="portrait-caption">
+                <span class="portrait-name">SUCHITH KUMAR V S</span>
+                <span class="portrait-loc">SRM Easwari Engineering College</span>
+              </div>
             </div>
-            <label class="field">
-              <span>MESSAGE &amp; PROJECT SCOPE</span>
-              <textarea id="contact-message" rows="3" placeholder="Let’s build something together..." required></textarea>
-            </label>
-
-            <div class="form-submit-row">
-              <button type="submit" class="btn btn--neon">Send Message &rarr;</button>
-              <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
-            </div>
-          </form>
+          </div>
         </div>
+      </section>
+
+      <!-- 01 About & Education -->
+      <section class="section about" id="about">
+        <div class="section-head">
+          <span class="num">01</span>
+          <h2>About &amp; Education</h2>
+        </div>
+        <div class="about-grid">
+          <p class="big">
+            Computer Science and Engineering student interested in programming, software development,
+            and emerging technologies.
+          </p>
+          <div class="about-body">
+            <p>
+              Building skills in data structures, web development, databases, and networking through
+              coding practice, internships, and collaborative activities. Solved 200+ problems on
+              LeetCode and participated in TCS CodeVita Season 13.
+            </p>
+            <ul class="facts">
+              <li><span>Degree</span>B.E., Computer Science and Engineering</li>
+              <li><span>Institution</span>SRM Easwari Engineering College, Chennai</li>
+              <li><span>Duration</span>2025&ndash;2029 (Expected)</li>
+              <li><span>Location</span>Chennai, Tamil Nadu</li>
+              <li><span>Languages</span>English, Tamil</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 Projects -->
+      <section class="section work" id="work">
+        <div class="section-head">
+          <span class="num">02</span>
+          <h2>Projects</h2>
+        </div>
+        <div class="cards">
+          <article class="card card--featured" data-demo="hospital">
+            <div class="card-top">
+              <span class="card-tag">Featured System</span>
+              <span class="card-num">01</span>
+            </div>
+            <h3>Smart Hospital Management System</h3>
+            <ul class="card-bullets">
+              <li>Manages patient records and doctor availability in one system.</li>
+              <li>Supports online appointment booking and access to online lab reports.</li>
+              <li>Includes online pharmacy medicine booking.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>Patient Records</span>
+                <span>Appointments</span>
+                <span>Lab Reports</span>
+                <span>Pharmacy</span>
+              </div>
+              <button type="button" class="card-launch" data-demo="hospital">Launch Interactive Demo &nearr;</button>
+            </div>
+          </article>
+
+          <article class="card" data-demo="calculator">
+            <div class="card-top">
+              <span class="card-tag">JavaScript &middot; CodeAlpha</span>
+              <span class="card-num">02</span>
+            </div>
+            <h3>Calculator (JavaScript)</h3>
+            <p class="card-desc">
+              Interactive JavaScript calculator project built with clean arithmetic logic and
+              responsive UI controls.
+            </p>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a class="card-link" href="https://github.com/SuchithKumar2007/CodeAlpa_Calculator" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+                <button type="button" class="card-launch" data-demo="calculator">Try Live App &nearr;</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-demo="music">
+            <div class="card-top">
+              <span class="card-tag">HTML / Web &middot; CodeAlpha</span>
+              <span class="card-num">03</span>
+            </div>
+            <h3>Music Player (HTML)</h3>
+            <p class="card-desc">
+              HTML-based music player project featuring audio playback controls and track layout.
+            </p>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>Audio UI</span>
+              </div>
+              <div class="card-actions">
+                <a class="card-link" href="https://github.com/SuchithKumar2007/CodeAlpa_Music-Player" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+                <button type="button" class="card-launch" data-demo="music">Open Player &nearr;</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-demo="gallery">
+            <div class="card-top">
+              <span class="card-tag">HTML / Web &middot; CodeAlpha</span>
+              <span class="card-num">04</span>
+            </div>
+            <h3>Image Gallery (HTML)</h3>
+            <p class="card-desc">
+              HTML image gallery project created with structured responsive grid layout and clean
+              visual presentation.
+            </p>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>Grid Layout</span>
+              </div>
+              <div class="card-actions">
+                <a class="card-link" href="https://github.com/SuchithKumar2007/CodeAlpa_Image-Gallery" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+                <button type="button" class="card-launch" data-demo="gallery">View Gallery &nearr;</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-tag">Full-Stack / Web &middot; GitHub</span>
+              <span class="card-num">05</span>
+            </div>
+            <h3>Async Weather Dashboard &amp; E-Commerce Capstone</h3>
+            <p class="card-desc">
+              Web projects from GitHub including an asynchronous weather dashboard, JavaScript
+              to-do app, and e-commerce capstone storefront.
+            </p>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+                <span>Async API</span>
+              </div>
+              <a class="card-link" href="https://github.com/SuchithKumar2007/Protfolio" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+            </div>
+          </article>
+
+          <article class="card" data-demo="portfolio">
+            <div class="card-top">
+              <span class="card-tag">HTML / Three.js</span>
+              <span class="card-num">06</span>
+            </div>
+            <h3>Cinematic Portfolio (HTML)</h3>
+            <p class="card-desc">
+              Personal portfolio website showcasing projects, technical skills, internships, and
+              achievements with a Three.js film intro.
+            </p>
+            <div class="card-footer">
+              <div class="card-chips">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>Three.js</span>
+              </div>
+              <div class="card-actions">
+                <a class="card-link" href="https://github.com/SuchithKumar2007/-New-Protfolio" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+                <button type="button" class="card-launch" data-demo="portfolio">Replay Film Intro &nearr;</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03 Internships -->
+      <section class="section experience" id="experience">
+        <div class="section-head">
+          <span class="num">03</span>
+          <h2>Internships</h2>
+        </div>
+        <ol class="timeline">
+          <li class="timeline-item">
+            <div class="timeline-date">5 Sep 2026 &ndash; 4 Oct 2026</div>
+            <div class="timeline-content">
+              <h3>Web Development Intern &mdash; Thiranex <span>(Virtual)</span></h3>
+              <ul>
+                <li>Designed and built a portfolio website based on the given specifications.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="timeline-item">
+            <div class="timeline-date">20 Jun 2026 &ndash; 20 Jul 2026</div>
+            <div class="timeline-content">
+              <h3>Frontend Developer Intern &mdash; CodeAlpha <span>(Virtual)</span></h3>
+              <ul>
+                <li>Built a calculator, a portfolio website, and an image gallery as internship tasks.</li>
+                <li>Worked on frontend development using HTML and CSS.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 04 Technical Skills -->
+      <section class="section skills" id="skills">
+        <div class="section-head">
+          <span class="num">04</span>
+          <h2>Technical Skills</h2>
+        </div>
+        <div class="skills-grid">
+          <div class="skill-block">
+            <h3>Programming</h3>
+            <ul class="chips">
+              <li>C</li>
+              <li>Java</li>
+              <li>Python</li>
+              <li>C++</li>
+            </ul>
+          </div>
+
+          <div class="skill-block">
+            <h3>Web Technologies</h3>
+            <ul class="chips">
+              <li>HTML</li>
+              <li>CSS</li>
+              <li>JavaScript</li>
+            </ul>
+          </div>
+
+          <div class="skill-block">
+            <h3>Core Concepts</h3>
+            <ul class="chips">
+              <li>Data Structures &amp; Algorithms</li>
+              <li>Object-Oriented Programming</li>
+              <li>Problem Solving</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Separate Area: Certifications, LinkedIn Credentials & Achievements -->
+      <section class="section certificates" id="certificates">
+        <div class="section-head">
+          <span class="num">05</span>
+          <h2>Certifications &amp; LinkedIn Credentials</h2>
+          <a
+            class="section-link"
+            href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View on LinkedIn &nearr;
+          </a>
+        </div>
+
+        <div class="cert-cards">
+          <div class="cert-card">
+            <span class="cert-issuer">Simplilearn</span>
+            <h3>Data Structures &amp; Algorithms</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">Certification</span>
+            <h3>Python</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">Cisco Networking Academy</span>
+            <h3>Network Defense</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">Cisco Networking Academy</span>
+            <h3>Endpoint Security</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">NPTEL</span>
+            <h3>Introduction to Internet of Things</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">NPTEL</span>
+            <h3>Management Information System</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">MongoDB University</span>
+            <h3>AI Data Strategy</h3>
+          </div>
+          <div class="cert-card">
+            <span class="cert-issuer">MongoDB University</span>
+            <h3>MongoDB Basics for Students</h3>
+          </div>
+        </div>
+
+        <div class="skill-block skill-block--wide achievements-box">
+          <h3>Achievements, Hackathons &amp; Events</h3>
+          <ul class="certs">
+            <li><span>LeetCode</span><em>Solved 200+ problems</em></li>
+            <li><span>TCS CodeVita</span><em>Season 13</em></li>
+            <li>
+              <span>Fusion Edge&rsquo;26 Design Challenge</span>
+              <em>7-hour design challenge &middot; Next-Gen Design Club &amp; Dept. of Mechanical Engineering, SRM Easwari Engineering College (25 Sep 2026)</em>
+            </li>
+            <li>
+              <span>Design Thinking Bootcamp</span>
+              <em>Participant &middot; Startup Peravai, Easwari Engineering College</em>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section class="section contact" id="contact">
+        <div class="contact-inner">
+          <h2 class="contact-heading">CONTACT<span class="contact-dot">.</span></h2>
+          <div class="contact-card">
+            <div class="contact-pills">
+              <button type="button" class="contact-pill contact-pill--copy" id="copy-phone" data-copy="+91 9566266017">
+                <span class="pill-dot"></span>
+                <span id="copy-phone-label">+91 9566266017 (COPY)</span>
+              </button>
+              <a class="contact-pill" href="mailto:suchith047kumar@gmail.com">
+                suchith047kumar@gmail.com
+              </a>
+              <a
+                class="contact-pill"
+                href="https://www.linkedin.com/in/suchith-kumar-v-s-922927381/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                in/suchith-kumar-v-s-922927381 &nearr;
+              </a>
+              <a
+                class="contact-pill"
+                href="https://github.com/SuchithKumar2007"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                github.com/SuchithKumar2007 &nearr;
+              </a>
+            </div>
+
+            <form class="contact-form" id="contact-form">
+              <div class="form-row">
+                <label class="form-field">
+                  <span>YOUR NAME</span>
+                  <input type="text" id="cf-name" placeholder="Your Name" required />
+                </label>
+                <label class="form-field">
+                  <span>YOUR EMAIL</span>
+                  <input type="email" id="cf-email" placeholder="your.email@example.com" required />
+                </label>
+              </div>
+              <label class="form-field">
+                <span>MESSAGE &amp; PROJECT SCOPE</span>
+                <textarea id="cf-msg" rows="4" placeholder="Let's build something together..." required></textarea>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn-send">Send Message &rarr;</button>
+                <span class="form-status" id="cf-status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>&copy; <span id="year"></span> Suchith Kumar V S</span>
+        <span class="foot-note">Chennai, Tamil Nadu &middot; B.E. CSE</span>
+        <button id="replay" type="button">Replay intro <kbd>R</kbd></button>
+      </footer>
+    </main>
+
+    <!-- Interactive Project Demo Modal -->
+    <div id="demo-modal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel">
+        <div class="modal-head">
+          <span class="modal-badge" id="modal-badge">LIVE DEMO</span>
+          <h3 id="modal-title">Project</h3>
+          <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
       </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer__inner">
-      <span>SUCHITH KUMAR V S · SRM EASWARI ENGINEERING COLLEGE, CHENNAI</span>
-      <a
-        href="assets/Suchith_Kumar_Resume.pdf"
-        download="Suchith_Kumar_V_S_Resume.pdf"
-        data-resume-download
-        class="neon-link"
-      >
-        Resume &nearr;
-      </a>
     </div>
-  </footer>
 
-  <!-- Interactive Project Detail & Live Demo Modal -->
-  <div id="project-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal__backdrop" data-close-modal></div>
-    <div class="modal__dialog glass-box">
-      <button class="modal__close" type="button" data-close-modal aria-label="Close modal">&times;</button>
-      <div id="modal-content"></div>
+    <!-- Command Palette (Ctrl+K) -->
+    <div id="cmd-modal" class="modal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-cmd></div>
+      <div class="cmd-panel">
+        <div class="cmd-input-wrap">
+          <span class="cmd-prompt">&gt;_</span>
+          <input id="cmd-input" type="text" placeholder="Type a command or section (about, projects, replay, demo)..." autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+        <ul class="cmd-list" id="cmd-list"></ul>
+      </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      var uri = window.__PORTFOLIO_MEDIA__ && window.__PORTFOLIO_MEDIA__.portraitDataUri;
-      document.querySelectorAll('[data-portrait-src]').forEach(function (img) {
-        img.src = uri || 'assets/portrait.jpg';
-      });
-    })();
-  </script>
-  <script src="script.js"></script>
-</body>
+    <script src="vendor/three.min.js"></script>
+    <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');</script>
+    <script src="cinematic.js"></script>
+  </body>
 </html>
