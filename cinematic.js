@@ -467,12 +467,12 @@ function buildThreeScene() {
 }
 
 /* --------------------------------------------------------------------------
-   4. Master Timeline Controller (17.8s Cinematic Intro)
+   4. Master Timeline Controller (17.4s Cinematic Intro: Thunder FIRST!)
    -------------------------------------------------------------------------- */
 const threeScene = buildThreeScene();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const TOTAL_MS = 17800;
+const TOTAL_MS = 17400;
 let startTime = 0;
 let rafId = 0;
 let isLanded = false;
@@ -564,10 +564,10 @@ function renderThunder(now) {
 }
 
 const SFX_BEATS = [
-  { t: 2050, word: 'CLACK!' },
-  { t: 3150, word: 'THUD!' },
-  { t: 4250, word: 'ZAP!' },
-  { t: 5300, word: 'SHIP!' },
+  { t: 6050, word: 'CLACK!' },
+  { t: 7150, word: 'THUD!' },
+  { t: 8250, word: 'ZAP!' },
+  { t: 9300, word: 'SHIP!' },
 ];
 
 function spawnSfx(word) {
@@ -603,12 +603,22 @@ function updateTimeline(now) {
   const elapsed = now - startTime;
   const sec = elapsed / 1000;
 
-  // Act 1: 6-Panel Comic Sequence (0ms - 6200ms)
-  if (elapsed < 6400) {
-    const panelDur = 1030;
-    const idx = Math.min(5, Math.floor(elapsed / panelDur));
-    const local = (elapsed % panelDur) / panelDur;
+  // Act 1 (FIRST): Animated Thunder Photo + Sparks + Lightning (0ms -> 4200ms)
+  if (elapsed < 4200) {
+    if (walkStage) walkStage.classList.add('is-active');
+    renderThunder(now);
+  } else if (walkStage) {
+    walkStage.classList.remove('is-active', 'is-strike');
+  }
 
+  // Act 2: 6-Panel Comic Sequence (4000ms -> 10400ms)
+  if (elapsed >= 4000 && elapsed < 10400) {
+    const comicElapsed = elapsed - 4000;
+    const panelDur = 1030;
+    const idx = Math.min(5, Math.floor(comicElapsed / panelDur));
+    const local = (comicElapsed % panelDur) / panelDur;
+
+    if (comicEl) comicEl.classList.remove('is-done');
     panels.forEach((p, i) => {
       if (i === idx) {
         p.style.opacity = '1';
@@ -639,9 +649,9 @@ function updateTimeline(now) {
     if (goldMelt) goldMelt.style.opacity = '0';
   }
 
-  // Act 2: Over-the-shoulder Monitor Portal (6000ms - 8700ms)
-  if (elapsed >= 5900 && elapsed < 8800) {
-    const mProg = Math.max(0, Math.min(1, (elapsed - 6000) / 2650));
+  // Act 3: Over-the-shoulder Monitor Portal (9900ms -> 12800ms)
+  if (elapsed >= 9900 && elapsed < 12800) {
+    const mProg = Math.max(0, Math.min(1, (elapsed - 10000) / 2650));
     if (monitorEl) monitorEl.classList.add('is-visible');
     if (monitorFrame) {
       const ease = mProg * mProg * (3 - 2 * mProg);
@@ -653,24 +663,15 @@ function updateTimeline(now) {
     monitorEl.classList.remove('is-visible');
   }
 
-  // Act 3: 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (ONLY ONCE: 6000ms -> 13300ms)
-  if (elapsed >= 5800 && elapsed < 13400) {
+  // Act 4: 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (9800ms -> 17400ms, shown ONCE)
+  if (elapsed >= 9800) {
     if (stageEl) stageEl.style.opacity = '1';
-    const prog3D = Math.max(0, Math.min(1, (elapsed - 6000) / 7000));
+    const prog3D = Math.max(0, Math.min(1, (elapsed - 10000) / 6800));
     threeScene.renderAt(prog3D, sec);
   }
 
-  // Act 4: Animated Thunder Photo + Sparks + Lightning (13200ms -> 17800ms, hides #stage so 3D title never repeats)
-  if (elapsed >= 13200) {
-    if (elapsed >= 13700 && stageEl) stageEl.style.opacity = '0';
-    if (walkStage) walkStage.classList.add('is-active');
-    renderThunder(now);
-  } else if (walkStage) {
-    walkStage.classList.remove('is-active');
-  }
-
-  // Act 5: Widescreen bars slide away just before landing on the hero (17100ms -> 17800ms)
-  if (elapsed >= 17100) {
+  // Act 5: Widescreen bars slide away before landing on the hero (16600ms -> 17400ms)
+  if (elapsed >= 16600) {
     document.body.classList.add('bars-away');
   }
 
