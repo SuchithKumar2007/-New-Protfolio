@@ -208,20 +208,20 @@ function buildThreeScene() {
 
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 220);
 
-  // Lights (balanced so brushed metal shows crisp texture & never blows out to flat white)
-  const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+  // Lights (balanced for crisp brushed metal & high legibility, zero white blowout)
+  const ambient = new THREE.AmbientLight(0xffffff, 0.55);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4d6, 1.65);
-  keyLight.position.set(10, 14, 24);
+  const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.05);
+  keyLight.position.set(8, 10, 26);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffb4a2, 0.75);
-  rimLight.position.set(-14, -8, 16);
+  const rimLight = new THREE.DirectionalLight(0xffb4a2, 0.45);
+  rimLight.position.set(-12, -6, 18);
   scene.add(rimLight);
 
-  const sweepLight = new THREE.PointLight(0xffffff, 42, 55, 1.6);
-  sweepLight.position.set(-18, 4, 16);
+  const sweepLight = new THREE.PointLight(0xffffff, 12, 48, 1.8);
+  sweepLight.position.set(-18, 3, 18);
   scene.add(sweepLight);
 
   const corridorGold = new THREE.PointLight(0xffd36b, 65, 55, 1.3);
@@ -230,17 +230,31 @@ function buildThreeScene() {
 
   const metalTex = createBrushedMetalTexture();
   const frontMetalMat = new THREE.MeshStandardMaterial({
-    color: 0xc2c4cc,
+    color: 0xb0b4be,
     map: metalTex,
-    metalness: 0.72,
-    roughness: 0.32,
-  });
-  const sideDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x160508,
-    metalness: 0.55,
+    metalness: 0.48,
     roughness: 0.46,
   });
+  const sideDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x160306,
+    metalness: 0.12,
+    roughness: 0.88,
+  });
   const metalMats = [frontMetalMat, sideDarkMat];
+
+  // Crisp high-contrast materials for PORTFOLIO letters so every letter reads clearly
+  const portFrontMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f5f8,
+    metalness: 0.15,
+    roughness: 0.55,
+  });
+  const portSideMat = new THREE.MeshStandardMaterial({
+    color: 0x1a0305,
+    metalness: 0.1,
+    roughness: 0.9,
+  });
+  const portMats = [portFrontMat, portSideMat];
+  const portShadowMat = new THREE.MeshBasicMaterial({ color: 0x260205 });
 
   // --- Corridor Group (runs along Z from -36 to -2, strictly behind the z=0 title plate) ---
   const corridorGroup = new THREE.Group();
@@ -369,61 +383,61 @@ function buildThreeScene() {
   });
 
   const plateGeo = new THREE.ExtrudeGeometry(plateShape, {
-    depth: 2.2,
-    bevelEnabled: true,
-    bevelThickness: 0.06,
-    bevelSize: 0.05,
-    bevelSegments: 2,
+    depth: 0.55,
+    bevelEnabled: false,
   });
-  plateGeo.translate(0, 0, -1.1);
+  plateGeo.translate(0, 0, -0.275);
   const plateMesh = new THREE.Mesh(plateGeo, metalMats);
-  plateMesh.position.set(-5.8, 0, 0);
+  plateMesh.position.set(-6.0, 0, 0);
   titleGroup.add(plateMesh);
 
-  // Solid brushed-metal PORTFOLIO beside the plate (wider spacing + crisp dark 3D sides)
+  // Solid crisp PORTFOLIO beside the plate (generous spacing + dark drop shadow + dark 3D sides)
   const portGroup = new THREE.Group();
   const portStr = 'PORTFOLIO';
-  const portScale = 1.65;
-  const portGap = 0.24;
+  const portScale = 1.8;
+  const portGap = 0.34;
   let px = 0;
   portStr.split('').forEach((ch) => {
     const sp = getLetterSpec(ch);
     sp.shapes.forEach((sh) => {
       const g = new THREE.ExtrudeGeometry(sh, {
-        depth: 0.85,
-        bevelEnabled: true,
-        bevelThickness: 0.04,
-        bevelSize: 0.03,
-        bevelSegments: 2,
+        depth: 0.55,
+        bevelEnabled: false,
       });
       g.scale(portScale, portScale, 1);
-      g.translate(px * portScale, -0.5 * portScale, -0.42);
-      const m = new THREE.Mesh(g, metalMats);
+      g.translate(px * portScale, -0.5 * portScale, -0.275);
+      const m = new THREE.Mesh(g, portMats);
       portGroup.add(m);
+
+      // Subtle dark backing shadow behind each letter for razor-sharp separation on crimson
+      const sg = new THREE.ShapeGeometry(sh);
+      sg.scale(portScale, portScale, 1);
+      sg.translate(px * portScale + 0.14, -0.5 * portScale - 0.14, -0.35);
+      portGroup.add(new THREE.Mesh(sg, portShadowMat));
     });
     px += sp.w + portGap;
   });
-  portGroup.position.set(plateW / 2 - 5.8 + 1.5, 0, 0);
+  portGroup.position.set(plateW / 2 - 6.0 + 1.8, 0, 0);
   titleGroup.add(portGroup);
 
   // Smooth single cubic-spline camera path:
-  // Starts inside corridor looking forward, then pulls back & rises to frame SUCHITH + PORTFOLIO
+  // Starts inside corridor looking forward, then pulls back & centers squarely on SUCHITH + PORTFOLIO
   const camCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, -0.4, -22),
     new THREE.Vector3(0, -0.2, -10),
     new THREE.Vector3(0, 0.2, 4),
-    new THREE.Vector3(1.2, 1.8, 19),
-    new THREE.Vector3(2.2, 0.4, 31),
-    new THREE.Vector3(2.2, 0.0, 34),
+    new THREE.Vector3(1.2, 1.2, 20),
+    new THREE.Vector3(1.6, 0.2, 33),
+    new THREE.Vector3(1.6, 0.0, 36),
   ]);
 
   const lookCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, -36),
     new THREE.Vector3(0, 0, -24),
     new THREE.Vector3(0, 0, -6),
+    new THREE.Vector3(1.4, 0, 0),
     new THREE.Vector3(1.6, 0, 0),
-    new THREE.Vector3(2.2, 0, 0),
-    new THREE.Vector3(2.2, 0, 0),
+    new THREE.Vector3(1.6, 0, 0),
   ]);
 
   function onResize() {
@@ -1241,7 +1255,7 @@ if (reducedMotion) {
 }
 
 /* --------------------------------------------------------------------------
-   10. Contact Phone Copy Pill & Message Form
+   10. Contact Phone Copy Pill & Live Email Form (FormSubmit.co + fallback)
    -------------------------------------------------------------------------- */
 (function initContactSection() {
   const copyBtn = $('#copy-phone');
@@ -1268,18 +1282,65 @@ if (reducedMotion) {
 
   const form = $('#contact-form');
   const statusEl = $('#cf-status');
+  const submitBtn = form ? form.querySelector('.btn-send') : null;
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = ($('#cf-name')?.value || '').trim();
       const email = ($('#cf-email')?.value || '').trim();
       const msg = ($('#cf-msg')?.value || '').trim();
-      const subject = encodeURIComponent(`Portfolio Inquiry from ${name || 'Visitor'}`);
-      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${msg}`);
-      if (statusEl) {
-        statusEl.textContent = 'Opening your email client with message ready!';
+      if (!name || !email || !msg) return;
+
+      const subject = `Portfolio Inquiry from ${name}`;
+      const mailtoFallback = `mailto:suchith047kumar@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${msg}`)}`;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
       }
-      window.location.href = `mailto:suchith047kumar@gmail.com?subject=${subject}&body=${body}`;
+      if (statusEl) {
+        statusEl.style.color = '#FFD36B';
+        statusEl.textContent = 'Sending your message...';
+      }
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/suchith047kumar@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            message: msg,
+            _subject: subject,
+            _replyto: email,
+            _template: 'table',
+            _captcha: 'false',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === 'true' || data.success === true || !data.error)) {
+          if (statusEl) {
+            statusEl.style.color = '#4ade80';
+            statusEl.textContent = 'Message sent successfully! Thank you for reaching out.';
+          }
+          form.reset();
+        } else {
+          throw new Error(data.message || 'Unable to send right now.');
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = '#ffb4a2';
+          statusEl.innerHTML = `Could not send directly. <a href="${mailtoFallback}" style="color:#FFD36B;text-decoration:underline;">Open Email App instead</a>`;
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'Send Message &rarr;';
+        }
+      }
     });
   }
 })();
