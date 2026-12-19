@@ -5,7 +5,10 @@
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 const MEDIA = window.__PORTFOLIO_MEDIA__ || {};
-const mediaSrc = (p) => MEDIA[p] || (p === 'assets/portrait.jpg' && MEDIA.portraitDataUri) || p;
+const mediaSrc = (p) => {
+  const clean = p.replace(/^assets\//, '');
+  return MEDIA[p] || MEDIA[clean] || (clean === 'portrait.jpg' && MEDIA.portraitDataUri) || clean;
+};
 
 document.querySelectorAll('img[src^="assets/"]').forEach((img) => {
   const k = img.getAttribute('src');
@@ -265,12 +268,12 @@ function buildThreeScene() {
   // Load corridor picture panels (including Suchith's comic & real portraits)
   const texLoader = new THREE.TextureLoader();
   const wallImgs = [
-    mediaSrc('assets/comic/comic-me.jpg'),
-    mediaSrc('assets/comic/comic-eyes.jpg'),
-    mediaSrc('assets/comic/comic-hands.jpg'),
-    mediaSrc('assets/comic/comic-coffee.jpg'),
-    mediaSrc('assets/comic/comic-cables.jpg'),
-    mediaSrc('assets/portrait.jpg'),
+    mediaSrc('comic/comic-me.jpg'),
+    mediaSrc('comic/comic-eyes.jpg'),
+    mediaSrc('comic/comic-hands.jpg'),
+    mediaSrc('comic/comic-coffee.jpg'),
+    mediaSrc('comic/comic-cables.jpg'),
+    mediaSrc('portrait.jpg'),
   ];
   const wallMats = [];
   wallImgs.forEach((src, i) => {
@@ -926,13 +929,13 @@ function openDemo(key) {
     modalBadge.textContent = 'VISUAL GALLERY';
     modalTitle.textContent = 'Image Gallery (HTML)';
   const imgs = [
-      [mediaSrc('assets/portrait.jpg'), 'Studio Portrait'],
-      [mediaSrc('assets/comic/suchith-thunder.jpg'), 'Suchith · Thunder Edition'],
-      [mediaSrc('assets/comic/comic-me.jpg'), 'Comic Portrait'],
-      [mediaSrc('assets/comic/comic-eyes.jpg'), 'Panel 01 · Focus'],
-      [mediaSrc('assets/comic/comic-hands.jpg'), 'Panel 04 · Coding'],
-      [mediaSrc('assets/comic/comic-coffee.jpg'), 'Panel 03 · THUD!'],
-      [mediaSrc('assets/comic/comic-monitor.jpg'), 'Monitor Portal'],
+      [mediaSrc('portrait.jpg'), 'Studio Portrait'],
+      [mediaSrc('comic/suchith-thunder.jpg'), 'Suchith · Thunder Edition'],
+      [mediaSrc('comic/comic-me.jpg'), 'Comic Portrait'],
+      [mediaSrc('comic/comic-eyes.jpg'), 'Panel 01 · Focus'],
+      [mediaSrc('comic/comic-hands.jpg'), 'Panel 04 · Coding'],
+      [mediaSrc('comic/comic-coffee.jpg'), 'Panel 03 · Coffee'],
+      [mediaSrc('comic/comic-monitor.jpg'), 'Monitor Portal'],
     ];
     modalBody.innerHTML = `
       <div class="gallery-grid">
