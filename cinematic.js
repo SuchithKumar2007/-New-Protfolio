@@ -467,16 +467,15 @@ function buildThreeScene() {
 }
 
 /* --------------------------------------------------------------------------
-   4. Master Timeline Controller (17.4s Cinematic Intro: Thunder FIRST!)
+   4. Master Timeline Controller (15.2s: Eyes -> Comic Me -> Thunder -> Monitor -> 3D Title)
    -------------------------------------------------------------------------- */
 const threeScene = buildThreeScene();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const TOTAL_MS = 17400;
+const TOTAL_MS = 15200;
 let startTime = 0;
 let rafId = 0;
 let isLanded = false;
-let sfxFired = {};
 let lastBoltTime = 0;
 let thunderBolts = [];
 let thunderSparks = [];
@@ -563,28 +562,6 @@ function renderThunder(now) {
   });
 }
 
-const SFX_BEATS = [
-  { t: 6050, word: 'CLACK!' },
-  { t: 7150, word: 'THUD!' },
-  { t: 8250, word: 'ZAP!' },
-  { t: 9300, word: 'SHIP!' },
-];
-
-function spawnSfx(word) {
-  if (!sfxEl) return;
-  sfxEl.innerHTML = '';
-  const el = document.createElement('div');
-  el.className = 'sfx-word';
-  el.textContent = word;
-  sfxEl.appendChild(el);
-  if (comicEl) {
-    comicEl.classList.remove('is-impact');
-    void comicEl.offsetWidth;
-    comicEl.classList.add('is-impact');
-    setTimeout(() => comicEl.classList.remove('is-impact'), 360);
-  }
-}
-
 function landImmediately() {
   isLanded = true;
   cancelAnimationFrame(rafId);
@@ -603,45 +580,27 @@ function updateTimeline(now) {
   const elapsed = now - startTime;
   const sec = elapsed / 1000;
 
-  // Act 1 (FIRST): Animated Thunder Photo + Sparks + Lightning (0ms -> 4200ms)
-  if (elapsed < 4200) {
-    if (walkStage) walkStage.classList.add('is-active');
-    renderThunder(now);
-  } else if (walkStage) {
-    walkStage.classList.remove('is-active', 'is-strike');
-  }
-
-  // Act 2: 6-Panel Comic Sequence (4000ms -> 10400ms)
-  if (elapsed >= 4000 && elapsed < 10400) {
-    const comicElapsed = elapsed - 4000;
-    const panelDur = 1030;
-    const idx = Math.min(5, Math.floor(comicElapsed / panelDur));
-    const local = (comicElapsed % panelDur) / panelDur;
+  // Act 1 (0ms -> 4800ms): Uploaded Image 1 (Eyes) -> Uploaded Image 2 (Comic Suchith), NO SFX wordings
+  if (elapsed < 4800) {
+    const panelDur = 2400;
+    const idx = Math.min(1, Math.floor(elapsed / panelDur));
+    const local = (elapsed % panelDur) / panelDur;
 
     if (comicEl) comicEl.classList.remove('is-done');
     panels.forEach((p, i) => {
       if (i === idx) {
         p.style.opacity = '1';
-        const zoom = 1.24 - local * 0.24;
+        const zoom = 1.22 - local * 0.22;
         p.style.transform = `scale(${zoom.toFixed(3)})`;
-        p.classList.toggle('is-active', i === 5);
       } else {
         p.style.opacity = '0';
-        p.classList.remove('is-active');
       }
     });
 
     if (goldMelt) {
-      const melt = local > 0.78 ? (local - 0.78) / 0.22 : local < 0.16 ? 1 - local / 0.16 : 0;
+      const melt = local > 0.80 ? (local - 0.80) / 0.20 : local < 0.14 ? 1 - local / 0.14 : 0;
       goldMelt.style.opacity = (melt * 0.88).toFixed(2);
     }
-
-    SFX_BEATS.forEach((b) => {
-      if (elapsed >= b.t && !sfxFired[b.word]) {
-        sfxFired[b.word] = true;
-        spawnSfx(b.word);
-      }
-    });
   } else {
     if (comicEl && !comicEl.classList.contains('is-done')) {
       comicEl.classList.add('is-done');
@@ -649,9 +608,17 @@ function updateTimeline(now) {
     if (goldMelt) goldMelt.style.opacity = '0';
   }
 
-  // Act 3: Over-the-shoulder Monitor Portal (9900ms -> 12800ms)
-  if (elapsed >= 9900 && elapsed < 12800) {
-    const mProg = Math.max(0, Math.min(1, (elapsed - 10000) / 2650));
+  // Act 2 (4600ms -> 8600ms): Uploaded Image 3 (Animated Thunder Photo + Lightning + Sparks)
+  if (elapsed >= 4600 && elapsed < 8600) {
+    if (walkStage) walkStage.classList.add('is-active');
+    renderThunder(now);
+  } else if (walkStage) {
+    walkStage.classList.remove('is-active', 'is-strike');
+  }
+
+  // Act 3 (8400ms -> 11200ms): Over-the-shoulder Monitor Portal
+  if (elapsed >= 8400 && elapsed < 11200) {
+    const mProg = Math.max(0, Math.min(1, (elapsed - 8400) / 2650));
     if (monitorEl) monitorEl.classList.add('is-visible');
     if (monitorFrame) {
       const ease = mProg * mProg * (3 - 2 * mProg);
@@ -663,15 +630,15 @@ function updateTimeline(now) {
     monitorEl.classList.remove('is-visible');
   }
 
-  // Act 4: 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (9800ms -> 17400ms, shown ONCE)
-  if (elapsed >= 9800) {
+  // Act 4 (8400ms -> 15200ms): 3D Corridor + SUCHITH Metal Plate + PORTFOLIO (Shown ONCE)
+  if (elapsed >= 8400) {
     if (stageEl) stageEl.style.opacity = '1';
-    const prog3D = Math.max(0, Math.min(1, (elapsed - 10000) / 6800));
+    const prog3D = Math.max(0, Math.min(1, (elapsed - 8400) / 6200));
     threeScene.renderAt(prog3D, sec);
   }
 
-  // Act 5: Widescreen bars slide away before landing on the hero (16600ms -> 17400ms)
-  if (elapsed >= 16600) {
+  // Act 5 (14400ms -> 15200ms): Widescreen bars slide away before landing on the hero
+  if (elapsed >= 14400) {
     document.body.classList.add('bars-away');
   }
 
@@ -686,7 +653,6 @@ function updateTimeline(now) {
 function startIntro() {
   window.scrollTo({ top: 0, behavior: 'instant' });
   isLanded = false;
-  sfxFired = {};
   cancelAnimationFrame(rafId);
 
   document.body.classList.add('is-intro');
@@ -951,8 +917,8 @@ function openDemo(key) {
       [mediaSrc('assets/comic/suchith-thunder.jpg'), 'Suchith · Thunder Edition'],
       [mediaSrc('assets/comic/comic-me.jpg'), 'Comic Portrait'],
       [mediaSrc('assets/comic/comic-eyes.jpg'), 'Panel 01 · Focus'],
-      [mediaSrc('assets/comic/comic-hands.jpg'), 'Panel 02 · CLACK!'],
-      [mediaSrc('assets/comic/comic-coffee.jpg'), 'Panel 03 · THUD!'],
+      [mediaSrc('assets/comic/comic-hands.jpg'), 'Panel 02 · Hands'],
+      [mediaSrc('assets/comic/comic-coffee.jpg'), 'Panel 03 · Coffee'],
       [mediaSrc('assets/comic/comic-monitor.jpg'), 'Monitor Portal'],
     ];
     modalBody.innerHTML = `
