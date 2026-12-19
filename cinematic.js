@@ -482,32 +482,40 @@ let isLanded = false;
 let lastBoltTime = 0;
 let thunderBolts = [];
 let thunderSparks = [];
+let thunderRings = [];
 let thunderFlash = 0;
+let thunderSpeedAngle = 0;
 
 function spawnBolt(w, h) {
-  const startX = w * (0.12 + Math.random() * 0.76);
+  const startX = w * (0.08 + Math.random() * 0.84);
   const segs = [];
   let x = startX;
   let y = 0;
-  const steps = 15;
+  const steps = 16;
   for (let i = 0; i < steps; i++) {
-    const nx = x + (Math.random() - 0.5) * 125;
+    const nx = x + (Math.random() - 0.5) * 145;
     const ny = y + (h / steps) * (0.85 + Math.random() * 0.3);
     segs.push([x, y, nx, ny]);
-    if (Math.random() > 0.6) {
-      segs.push([nx, ny, nx + (Math.random() - 0.5) * 150, ny + 75 + Math.random() * 90]);
+    if (Math.random() > 0.45) {
+      segs.push([nx, ny, nx + (Math.random() - 0.5) * 190, ny + 65 + Math.random() * 110]);
     }
     x = nx;
     y = ny;
   }
   thunderBolts.push({ segs, life: 1.0 });
-  thunderFlash = 0.78;
-  for (let s = 0; s < 18; s++) {
+  thunderRings.push({ r: Math.min(w, h) * 0.08, life: 0.95 });
+  thunderFlash = 0.88;
+  const cx = w * 0.5;
+  const cy = h * 0.46;
+  for (let s = 0; s < 26; s++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 4 + Math.random() * 10;
     thunderSparks.push({
-      x: startX + (Math.random() - 0.5) * 260,
-      y: h * (0.2 + Math.random() * 0.55),
-      vx: (Math.random() - 0.5) * 7,
-      vy: (Math.random() - 0.5) * 7,
+      x: cx + Math.cos(ang) * (40 + Math.random() * 120),
+      y: cy + Math.sin(ang) * (30 + Math.random() * 90),
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: 2 + Math.random() * 3.5,
       life: 1.0,
     });
   }
@@ -515,7 +523,7 @@ function spawnBolt(w, h) {
     walkStage.classList.remove('is-strike');
     void walkStage.offsetWidth;
     walkStage.classList.add('is-strike');
-    setTimeout(() => walkStage.classList.remove('is-strike'), 240);
+    setTimeout(() => walkStage.classList.remove('is-strike'), 280);
   }
 }
 
@@ -527,41 +535,89 @@ function renderThunder(now) {
   if (!ctx) return;
 
   ctx.clearRect(0, 0, w, h);
-  if (now - lastBoltTime > 360 + Math.random() * 420) {
+
+  const cx = w * 0.5;
+  const cy = h * 0.46;
+
+  // Radial comic speed lines (makes the zoom-out feel dynamic, not a static photo)
+  thunderSpeedAngle += 0.025;
+  ctx.save();
+  ctx.translate(cx, cy);
+  const lineCount = 32;
+  const innerR = Math.min(w, h) * 0.30;
+  const outerR = Math.hypot(w, h) * 0.62;
+  for (let i = 0; i < lineCount; i++) {
+    const a = (i / lineCount) * Math.PI * 2 + Math.sin(thunderSpeedAngle + i) * 0.03;
+    const alpha = 0.08 + 0.16 * (0.5 + 0.5 * Math.sin(now * 0.015 + i * 2.1));
+    ctx.strokeStyle = i % 3 === 0
+      ? `rgba(255, 224, 130, ${alpha.toFixed(3)})`
+      : `rgba(255, 255, 255, ${(alpha * 0.65).toFixed(3)})`;
+    ctx.lineWidth = i % 4 === 0 ? 2.4 : 1.1;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * (innerR + (i % 3) * 28), Math.sin(a) * (innerR + (i % 3) * 28));
+    ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  if (lastBoltTime === 0 || now - lastBoltTime > 290 + Math.random() * 340) {
     lastBoltTime = now;
     spawnBolt(w, h);
   }
 
   if (thunderFlash > 0.01) {
-    ctx.fillStyle = `rgba(255, 228, 170, ${(thunderFlash * 0.28).toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 232, 180, ${(thunderFlash * 0.34).toFixed(3)})`;
     ctx.fillRect(0, 0, w, h);
-    thunderFlash *= 0.85;
+    thunderFlash *= 0.84;
   }
 
+  // Expanding electric shockwave rings radiating outward during zoom-out
+  thunderRings = thunderRings.filter((rg) => rg.life > 0.04);
+  thunderRings.forEach((rg) => {
+    rg.r += Math.max(w, h) * 0.022;
+    rg.life *= 0.91;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 211, 107, ${(rg.life * 0.65).toFixed(2)})`;
+    ctx.shadowColor = '#FFD36B';
+    ctx.shadowBlur = 24;
+    ctx.lineWidth = 3.5 * rg.life;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Multi-layered branching lightning bolts (outer gold glow + crisp white core)
   thunderBolts = thunderBolts.filter((b) => b.life > 0.05);
   thunderBolts.forEach((b) => {
     ctx.save();
-    ctx.strokeStyle = `rgba(255, 248, 214, ${b.life.toFixed(2)})`;
+    ctx.strokeStyle = `rgba(255, 211, 107, ${(b.life * 0.85).toFixed(2)})`;
     ctx.shadowColor = '#FFD36B';
-    ctx.shadowBlur = 28;
-    ctx.lineWidth = 2.8;
+    ctx.shadowBlur = 34;
+    ctx.lineWidth = 6.2;
     ctx.beginPath();
     b.segs.forEach(([x1, y1, x2, y2]) => {
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
     });
     ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 255, 240, ${b.life.toFixed(2)})`;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
     ctx.restore();
-    b.life *= 0.84;
+    b.life *= 0.83;
   });
 
+  // Radial flying electric sparks
   thunderSparks = thunderSparks.filter((sp) => sp.life > 0.05);
   thunderSparks.forEach((sp) => {
     sp.x += sp.vx;
     sp.y += sp.vy;
-    sp.life *= 0.9;
-    ctx.fillStyle = `rgba(255, 211, 107, ${sp.life.toFixed(2)})`;
-    ctx.fillRect(sp.x, sp.y, 3, 3);
+    sp.life *= 0.92;
+    ctx.fillStyle = `rgba(255, 232, 148, ${sp.life.toFixed(2)})`;
+    ctx.fillRect(sp.x, sp.y, sp.r, sp.r);
   });
 }
 
@@ -616,7 +672,7 @@ function updateTimeline(now) {
     if (goldMelt) goldMelt.style.opacity = '0';
   }
 
-  // Act 2 (7800ms -> 11800ms): Animated Thunder Photo + Lightning + Sparks
+  // Act 2 (7800ms -> 11800ms): Animated Thunder Photo + Zoom-Out + Lightning + Shockwaves
   if (elapsed >= 7800 && elapsed < 11800) {
     if (walkStage) walkStage.classList.add('is-active');
     renderThunder(now);
@@ -680,6 +736,7 @@ function startIntro() {
   }
   thunderBolts = [];
   thunderSparks = [];
+  thunderRings = [];
   thunderFlash = 0;
   lastBoltTime = 0;
   if (monitorFrame) {
