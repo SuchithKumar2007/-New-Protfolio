@@ -34,48 +34,32 @@
       <canvas id="gl"></canvas>
     </div>
 
-    <!-- Act 1: 6-Panel Comic Opening (Melts through golden light) -->
+    <!-- Act 1: Uploaded Order (1: Eyes -> 2: Comic Suchith) -->
     <div id="comic" aria-hidden="true">
       <div class="comic-panel" data-panel="0">
-        <img src="assets/comic/comic-me.jpg" alt="" />
-      </div>
-      <div class="comic-panel" data-panel="1">
         <img src="assets/comic/comic-eyes.jpg" alt="" />
       </div>
-      <div class="comic-panel" data-panel="2">
-        <img src="assets/comic/comic-hands.jpg" alt="" />
-      </div>
-      <div class="comic-panel" data-panel="3">
-        <img src="assets/comic/comic-coffee.jpg" alt="" />
-      </div>
-      <div class="comic-panel" data-panel="4">
-        <img src="assets/comic/comic-cables.jpg" alt="" />
-      </div>
-      <div class="comic-panel comic-panel--ship" data-panel="5">
-        <img src="assets/comic/comic-hands.jpg" alt="" />
-        <div class="ship-shockwave"></div>
+      <div class="comic-panel" data-panel="1">
+        <img src="assets/comic/comic-me.jpg" alt="" />
       </div>
       <div class="comic-speedlines"></div>
       <div class="comic-halftone"></div>
       <div id="gold-melt"></div>
     </div>
 
-    <!-- Act 2: Over-the-Shoulder Monitor Shot with Live 3D Portal Window & God Rays -->
+    <!-- Act 2: Animated Thunder Portrait (3: Suchith Thunder) -->
+    <div id="walk-stage" aria-hidden="true">
+      <img class="walk-thunder-art" src="assets/comic/suchith-thunder.jpg" alt="" />
+      <canvas id="thunder-canvas"></canvas>
+      <div class="walk-role-tag" id="walk-role-tag">COMPUTER SCIENCE ENGINEER</div>
+    </div>
+
+    <!-- Act 3: Over-the-Shoulder Monitor Shot with Live 3D Portal Window & God Rays -->
     <div id="monitor" aria-hidden="true">
       <div class="monitor-frame">
         <img class="monitor-art" src="assets/comic/comic-monitor.jpg" alt="" />
         <div class="monitor-rays"></div>
       </div>
-    </div>
-
-    <!-- Big Yellow Comic SFX Overlay (CLACK!, THUD!, ZAP!, SHIP!) -->
-    <div id="sfx" aria-hidden="true"></div>
-
-    <!-- Act 4: Cinematic Photo + SUCHITH Backdrop + Thunder/Lightning Storm -->
-    <div id="walk-stage" aria-hidden="true">
-      <img class="walk-thunder-art" src="assets/comic/suchith-thunder.jpg" alt="" />
-      <canvas id="thunder-canvas"></canvas>
-      <div class="walk-role-tag" id="walk-role-tag">COMPUTER SCIENCE ENGINEER</div>
     </div>
 
     <!-- Brushed-Metal Title / Job-Title Swing Overlay for Walk-In Transition -->
